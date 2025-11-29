@@ -12,3 +12,15 @@ class Trial:
     group: int
     label: str
     samples: np.ndarray
+
+
+def simulate(group, label, length=384):
+    index = LABELS.index(label)
+    rng = np.random.default_rng([group, index])
+    freq = (0.3, 1.7, 3.1, 1.9)[index] + rng.uniform(-.08, .08)
+    amp = (.01, .18, .38, .76)[index] * rng.uniform(.94, 1.06)
+    phase = 2*np.pi*freq*np.arange(length)/HZ + rng.uniform(0, 2*np.pi)
+    vertical = np.sin(phase) if label != "H" else np.tanh(4*np.sin(phase))
+    signal = np.column_stack((.35*amp*np.sin(phase), .22*amp*np.cos(phase),
+                              1 + amp*vertical))
+    return Trial(group, label, signal + rng.normal(0, .005, signal.shape))
