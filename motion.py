@@ -24,3 +24,10 @@ def simulate(group, label, length=384):
     signal = np.column_stack((.35*amp*np.sin(phase), .22*amp*np.cos(phase),
                               1 + amp*vertical))
     return Trial(group, label, signal + rng.normal(0, .005, signal.shape))
+
+
+def checked(samples):
+    x = np.asarray(samples, dtype=float)
+    if x.ndim != 2 or x.shape[1] != 3 or len(x) < WIDTH or not np.isfinite(x).all():
+        raise ValueError("expected complete finite triaxial samples")
+    return x

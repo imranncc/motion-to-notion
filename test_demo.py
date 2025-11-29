@@ -15,3 +15,8 @@ class DemoTests(unittest.TestCase):
         self.assertFalse(np.array_equal(x, m.simulate(1, "S").samples))
         with self.assertRaises(ValueError):
             m.simulate(1, "X")
+
+    def test_reject_partial_axes_and_nonfinite_sensor_values(self):
+        for x in (np.zeros((127,3)), np.zeros((128,4)), np.full((128,3),np.nan)):
+            with self.assertRaises(ValueError):
+                m.checked(x)
