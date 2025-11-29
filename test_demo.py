@@ -25,3 +25,12 @@ class DemoTests(unittest.TestCase):
         trials = m.dataset()
         self.assertEqual(len({(t.group,t.label) for t in trials}), 16)
         self.assertEqual(len(trials), 16)
+
+    def test_hold_out_entire_groups_before_feature_extraction(self):
+        trials = m.dataset()
+        train, test = m.split(trials)
+        self.assertEqual({t.group for t in train}, {0,1,2})
+        self.assertEqual({t.group for t in test}, {3})
+        for bad in (trials[:-4], trials[:-1], trials + trials[:1]):
+            with self.assertRaises(ValueError):
+                m.split(bad)

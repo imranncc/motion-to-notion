@@ -35,3 +35,18 @@ def checked(samples):
 
 def dataset():
     return [simulate(g, label) for g in range(4) for label in LABELS]
+
+
+def split(trials, holdout=3):
+    train, test, keys = [], [], set()
+    for trial in trials:
+        key = trial.group, trial.label
+        if key in keys or trial.label not in LABELS:
+            raise ValueError("invalid trial key")
+        keys.add(key)
+        checked(trial.samples)
+        (test if trial.group == holdout else train).append(trial)
+    groups = {g for g, _ in keys}
+    if not train or not test or len(keys) != len(groups)*len(LABELS):
+        raise ValueError("incomplete partition")
+    return train, test
