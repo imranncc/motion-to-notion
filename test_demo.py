@@ -20,3 +20,8 @@ class DemoTests(unittest.TestCase):
         for x in (np.zeros((127,3)), np.zeros((128,4)), np.full((128,3),np.nan)):
             with self.assertRaises(ValueError):
                 m.checked(x)
+
+    def test_build_complete_four_activity_groups_for_replay(self):
+        trials = m.dataset()
+        self.assertEqual(len({(t.group,t.label) for t in trials}), 16)
+        self.assertEqual(len(trials), 16)

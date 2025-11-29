@@ -31,3 +31,7 @@ def checked(samples):
     if x.ndim != 2 or x.shape[1] != 3 or len(x) < WIDTH or not np.isfinite(x).all():
         raise ValueError("expected complete finite triaxial samples")
     return x
+
+
+def dataset():
+    return [simulate(g, label) for g in range(4) for label in LABELS]
