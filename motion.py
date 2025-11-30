@@ -68,3 +68,8 @@ def axes(window):
 def moments(x):
     return np.concatenate([x.mean(0), x.std(0), x.min(0), x.max(0),
                            np.mean(x*x, axis=0)])
+
+
+def impact(magnitude):
+    jerk = HZ*np.diff(magnitude)
+    return np.mean(jerk**2), np.ptp(magnitude)
