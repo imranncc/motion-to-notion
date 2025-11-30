@@ -117,3 +117,7 @@ def calibrated(x, y):
     lower = x[y != "H", -2:].max(axis=0)
     upper = x[y == "H", -2:].min(axis=0)
     return (lower+upper)/2 if np.all(lower < upper) else baseline
+
+
+def override(predictions, x, limits):
+    return np.where(np.all(x[:,-2:] >= limits, axis=1), "H", predictions)
