@@ -38,3 +38,8 @@ class DemoTests(unittest.TestCase):
     def test_advance_overlapping_windows_within_each_trial(self):
         for length, offsets in [(128,[0]),(191,[0]),(192,[0,64])]:
             self.assertEqual([i for i,_ in m.windows(np.zeros((length,3)))],offsets)
+
+    def test_append_orientation_independent_acceleration_magnitude(self):
+        x = np.tile([3,4,0],(128,1))
+        np.testing.assert_equal(m.axes(x)[:,3],5)
+        np.testing.assert_equal(m.axes(-x)[:,3],5)
