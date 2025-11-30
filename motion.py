@@ -73,3 +73,12 @@ def moments(x):
 def impact(magnitude):
     jerk = HZ*np.diff(magnitude)
     return np.mean(jerk**2), np.ptp(magnitude)
+
+
+def features(window):
+    with np.errstate(over="raise", invalid="raise"):
+        x = axes(window)
+        vector = np.r_[moments(x), impact(x[:,3])]
+    if vector.shape != (22,) or not np.isfinite(vector).all():
+        raise ValueError("invalid features")
+    return vector
