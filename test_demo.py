@@ -54,3 +54,9 @@ class DemoTests(unittest.TestCase):
         energy, span = m.impact(np.r_[np.zeros(64),np.ones(64)])
         self.assertAlmostEqual(energy,2500/127)
         self.assertEqual(span,1)
+
+    def test_keep_the_feature_vector_finite_and_ordered(self):
+        x = m.simulate(0,"H",128).samples
+        np.testing.assert_allclose(m.features(x)[-2:], m.impact(m.axes(x)[:,3]))
+        with self.assertRaises(FloatingPointError):
+            m.features(np.full((128,3),1e300))
