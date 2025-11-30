@@ -60,3 +60,9 @@ class DemoTests(unittest.TestCase):
         np.testing.assert_allclose(m.features(x)[-2:], m.impact(m.axes(x)[:,3]))
         with self.assertRaises(FloatingPointError):
             m.features(np.full((128,3),1e300))
+
+    def test_carry_trial_keys_and_offsets_alongside_feature_rows(self):
+        x,y,keys = m.matrix(m.split(m.dataset())[1])
+        self.assertEqual(x.shape,(20,22))
+        self.assertEqual(len(set(keys)), 20)
+        self.assertEqual(list(y).count("H"),5)
