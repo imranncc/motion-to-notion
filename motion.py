@@ -82,3 +82,13 @@ def features(window):
     if vector.shape != (22,) or not np.isfinite(vector).all():
         raise ValueError("invalid features")
     return vector
+
+
+def matrix(trials):
+    vectors, labels, keys = [], [], []
+    for trial in trials:
+        for offset, window in windows(trial.samples):
+            vectors.append(features(window))
+            labels.append(trial.label)
+            keys.append((trial.group, trial.label, offset))
+    return np.stack(vectors), np.asarray(labels), keys
