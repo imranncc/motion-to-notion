@@ -87,3 +87,11 @@ class DemoTests(unittest.TestCase):
     def test_require_both_impact_thresholds_before_overriding_a_prediction(self):
         x = np.array([[2,3],[1,4],[3,2]])
         self.assertEqual(m.override(list("SWR"),x,[2,3]).tolist(),list("HWR"))
+
+    def test_bind_the_scaler_and_both_gates_to_one_training_partition(self):
+        trials = m.dataset()
+        one = m.fit(m.split(trials)[0])
+        trials[-1].samples[:] *= 10
+        two = m.fit(m.split(trials)[0])
+        np.testing.assert_equal(one.limits,two.limits)
+        np.testing.assert_equal(one.svm[0].mean_,two.svm[0].mean_)
