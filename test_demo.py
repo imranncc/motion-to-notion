@@ -66,3 +66,9 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(x.shape,(20,22))
         self.assertEqual(len(set(keys)), 20)
         self.assertEqual(list(y).count("H"),5)
+
+    def test_fit_a_balanced_radial_svm_on_the_three_core_activities(self):
+        x,y,_ = m.matrix(m.split(m.dataset())[0])
+        model = m.core(x,y)
+        self.assertEqual(set(model.classes_), set("SWR"))
+        self.assertEqual(model[0].n_samples_seen_,45)

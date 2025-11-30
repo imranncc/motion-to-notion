@@ -92,3 +92,14 @@ def matrix(trials):
             labels.append(trial.label)
             keys.append((trial.group, trial.label, offset))
     return np.stack(vectors), np.asarray(labels), keys
+
+
+def core(x, y):
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVC
+    mask = np.isin(y, LABELS[:3])
+    if set(y[mask]) != set(LABELS[:3]):
+        raise ValueError("missing core label")
+    return make_pipeline(StandardScaler(), SVC(kernel="rbf", class_weight="balanced")).fit(
+        x[mask], y[mask])
