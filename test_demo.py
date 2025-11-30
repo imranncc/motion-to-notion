@@ -83,3 +83,7 @@ class DemoTests(unittest.TestCase):
         np.testing.assert_equal(m.calibrated(x,y), [2,2])
         x[2,0] = 4
         np.testing.assert_equal(m.calibrated(x,y), m.conservative(x,y))
+
+    def test_require_both_impact_thresholds_before_overriding_a_prediction(self):
+        x = np.array([[2,3],[1,4],[3,2]])
+        self.assertEqual(m.override(list("SWR"),x,[2,3]).tolist(),list("HWR"))
