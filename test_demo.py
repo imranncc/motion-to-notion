@@ -72,3 +72,7 @@ class DemoTests(unittest.TestCase):
         model = m.core(x,y)
         self.assertEqual(set(model.classes_), set("SWR"))
         self.assertEqual(model[0].n_samples_seen_,45)
+
+    def test_reproduce_the_conservative_percentile_gate_on_training_hops(self):
+        x = np.array([[0,0],[10,20],[100,500]])
+        np.testing.assert_allclose(m.conservative(x,np.array(list("HHR"))),[8.5,17])

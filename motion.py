@@ -103,3 +103,10 @@ def core(x, y):
         raise ValueError("missing core label")
     return make_pipeline(StandardScaler(), SVC(kernel="rbf", class_weight="balanced")).fit(
         x[mask], y[mask])
+
+
+def conservative(x, y):
+    hops = x[y == "H", -2:]
+    if not len(hops):
+        raise ValueError("missing hops")
+    return np.percentile(hops, 85, axis=0)
