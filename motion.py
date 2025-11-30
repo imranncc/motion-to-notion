@@ -63,3 +63,8 @@ def axes(window):
     if len(x) != WIDTH:
         raise ValueError("expected one window")
     return np.column_stack((x, np.linalg.norm(x, axis=1)))
+
+
+def moments(x):
+    return np.concatenate([x.mean(0), x.std(0), x.min(0), x.max(0),
+                           np.mean(x*x, axis=0)])

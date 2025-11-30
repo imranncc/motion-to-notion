@@ -43,3 +43,9 @@ class DemoTests(unittest.TestCase):
         x = np.tile([3,4,0],(128,1))
         np.testing.assert_equal(m.axes(x)[:,3],5)
         np.testing.assert_equal(m.axes(-x)[:,3],5)
+
+    def test_compute_axis_moments_and_mean_square_energy(self):
+        v = m.moments(m.axes(np.tile([0,0,1],(128,1))))
+        self.assertEqual(v.shape,(20,))
+        np.testing.assert_equal(v[4:8],0)
+        np.testing.assert_equal(v[-4:],[0,0,1,1])
