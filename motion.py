@@ -50,3 +50,9 @@ def split(trials, holdout=3):
     if not train or not test or len(keys) != len(groups)*len(LABELS):
         raise ValueError("incomplete partition")
     return train, test
+
+
+def windows(samples):
+    data = checked(samples)
+    for start in range(0, len(data)-WIDTH+1, STRIDE):
+        yield start, data[start:start+WIDTH]

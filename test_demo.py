@@ -34,3 +34,7 @@ class DemoTests(unittest.TestCase):
         for bad in (trials[:-4], trials[:-1], trials + trials[:1]):
             with self.assertRaises(ValueError):
                 m.split(bad)
+
+    def test_advance_overlapping_windows_within_each_trial(self):
+        for length, offsets in [(128,[0]),(191,[0]),(192,[0,64])]:
+            self.assertEqual([i for i,_ in m.windows(np.zeros((length,3)))],offsets)
