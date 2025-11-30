@@ -121,3 +121,19 @@ def calibrated(x, y):
 
 def override(predictions, x, limits):
     return np.where(np.all(x[:,-2:] >= limits, axis=1), "H", predictions)
+
+
+@dataclass
+class Model:
+    svm: object
+    baseline: np.ndarray
+    limits: np.ndarray
+
+    def predict(self, x, reference=False):
+        return override(self.svm.predict(x), x,
+                        self.baseline if reference else self.limits)
+
+
+def fit(train):
+    x, y, _ = matrix(train)
+    return Model(core(x,y), conservative(x,y), calibrated(x,y))
