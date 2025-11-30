@@ -56,3 +56,10 @@ def windows(samples):
     data = checked(samples)
     for start in range(0, len(data)-WIDTH+1, STRIDE):
         yield start, data[start:start+WIDTH]
+
+
+def axes(window):
+    x = checked(window)
+    if len(x) != WIDTH:
+        raise ValueError("expected one window")
+    return np.column_stack((x, np.linalg.norm(x, axis=1)))
