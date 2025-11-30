@@ -110,3 +110,10 @@ def conservative(x, y):
     if not len(hops):
         raise ValueError("missing hops")
     return np.percentile(hops, 85, axis=0)
+
+
+def calibrated(x, y):
+    baseline = conservative(x, y)
+    lower = x[y != "H", -2:].max(axis=0)
+    upper = x[y == "H", -2:].min(axis=0)
+    return (lower+upper)/2 if np.all(lower < upper) else baseline

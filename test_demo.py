@@ -76,3 +76,10 @@ class DemoTests(unittest.TestCase):
     def test_reproduce_the_conservative_percentile_gate_on_training_hops(self):
         x = np.array([[0,0],[10,20],[100,500]])
         np.testing.assert_allclose(m.conservative(x,np.array(list("HHR"))),[8.5,17])
+
+    def test_place_impact_cutoffs_inside_a_separated_training_gap(self):
+        x = np.array([[3,3],[5,4],[1,1]])
+        y = np.array(list("HHR"))
+        np.testing.assert_equal(m.calibrated(x,y), [2,2])
+        x[2,0] = 4
+        np.testing.assert_equal(m.calibrated(x,y), m.conservative(x,y))
