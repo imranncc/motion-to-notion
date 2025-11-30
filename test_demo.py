@@ -49,3 +49,8 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(v.shape,(20,))
         np.testing.assert_equal(v[4:8],0)
         np.testing.assert_equal(v[-4:],[0,0,1,1])
+
+    def test_measure_jerk_energy_and_magnitude_range_for_hopping(self):
+        energy, span = m.impact(np.r_[np.zeros(64),np.ones(64)])
+        self.assertAlmostEqual(energy,2500/127)
+        self.assertEqual(span,1)
