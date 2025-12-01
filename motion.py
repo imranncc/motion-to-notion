@@ -137,3 +137,12 @@ class Model:
 def fit(train):
     x, y, _ = matrix(train)
     return Model(core(x,y), conservative(x,y), calibrated(x,y))
+
+
+def confusion(actual, predicted):
+    if len(actual) != len(predicted):
+        raise ValueError("length mismatch")
+    counts = np.zeros((4,4), dtype=int)
+    for truth, guess in zip(actual, predicted):
+        counts[LABELS.index(truth), LABELS.index(guess)] += 1
+    return counts.tolist()
