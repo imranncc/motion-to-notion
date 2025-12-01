@@ -160,3 +160,28 @@ def evaluate(trials, holdout=3):
 def benchmark():
     trials = dataset()
     return [evaluate(trials, group) for group in sorted({t.group for t in trials})]
+
+
+class Stream:
+    def __init__(self):
+        self.buffer = deque(maxlen=WIDTH)
+        self.last = None
+        self.count = 0
+
+    def reset(self):
+        self.buffer.clear()
+        self.last = None
+        self.count = 0
+
+    def push(self, tick, sample):
+        x = np.asarray(sample, dtype=float)
+        if x.shape != (3,) or not np.isfinite(x).all():
+            self.reset()
+            raise ValueError("bad sample")
+        if self.last is not None and tick != self.last + 1:
+            self.reset()
+        self.last = tick
+        self.buffer.append(x.copy())
+        self.count += 1
+        if self.count >= WIDTH and (self.count-WIDTH) % STRIDE == 0:
+            return features(np.stack(self.buffer))
