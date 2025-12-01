@@ -171,3 +171,10 @@ class DemoTests(unittest.TestCase):
         for table in results.values():
             np.testing.assert_equal(np.sum(table,axis=1),[5]*4)
         np.testing.assert_equal(before,model.limits)
+
+    def test_reproduce_amplitude_collapse_across_held_out_groups(self):
+        from stress import folds
+        result = folds(m.fit)
+        self.assertEqual(np.trace(result["1.0"]),80)
+        self.assertEqual(np.trace(result["0.5"]),20)
+        self.assertEqual(result["0.5"][1],[20,0,0,0])
