@@ -127,3 +127,11 @@ class DemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.push(129,[0,0,np.nan])
         self.assertEqual(len(s.buffer),0)
+
+    def test_replay_predictions_with_sample_offsets_for_each_activity(self):
+        train, test = m.split(m.dataset())
+        model = m.fit(train)
+        for trial in test:
+            x, _, keys = m.matrix([trial])
+            self.assertEqual(list(m.replay(model,trial)),
+                             [(k[2], v) for k,v in zip(keys,model.predict(x))])
