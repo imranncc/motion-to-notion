@@ -30,3 +30,8 @@ def folds(fitter):
         for key, counts in scores.items():
             totals[key] += counts
     return {k:v.tolist() for k,v in totals.items()}
+
+
+def augmented(train):
+    variants = [scaled(t,f) for t in train for f in (.5,1.,1.25)]
+    return m.fit(variants)
