@@ -117,3 +117,13 @@ class DemoTests(unittest.TestCase):
         s = m.Stream()
         self.assertEqual([i for i in range(192) if s.push(i,[0,0,1]) is not None],[127,191])
         self.assertEqual(len(s.buffer),128)
+
+    def test_check_warmup_after_dropped_and_invalid_samples(self):
+        s = m.Stream()
+        for i in range(127):
+            s.push(i,[0,0,1])
+        self.assertIsNone(s.push(128,[0,0,1]))
+        self.assertEqual(s.count,1)
+        with self.assertRaises(ValueError):
+            s.push(129,[0,0,np.nan])
+        self.assertEqual(len(s.buffer),0)
