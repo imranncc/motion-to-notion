@@ -53,3 +53,22 @@ def compare(reference, candidate):
 
 def holdout():
     return m.dataset(), [m.simulate(g,k) for g in range(4,8) for k in m.LABELS]
+
+
+def decision(comparisons):
+    shifts = [v for table in comparisons for item in table.values()
+              for v in item["by_label"]]
+    return "candidate" if shifts and min(shifts)>=0 and max(shifts)>0 else "retain"
+
+
+def report():
+    train,test = holdout()
+    development = compare(folds(m.fit), folds(augmented))
+    fresh = compare(sweep(m.fit(train),test),sweep(augmented(train),test))
+    return {"development":development, "fresh":fresh,
+            "decision":decision([development,fresh])}
+
+
+if __name__ == "__main__":
+    import json
+    print(json.dumps(report(),indent=2))

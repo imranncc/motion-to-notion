@@ -206,3 +206,8 @@ class DemoTests(unittest.TestCase):
         self.assertEqual({t.group for t in test},set(range(4,8)))
         self.assertFalse({t.group for t in test} & {t.group for t in train})
         self.assertEqual(m.matrix(test)[0].shape,(80,22))
+
+    def test_report_per_class_regressions_before_selecting_a_replay_model(self):
+        from stress import decision
+        for changes, expected in [([4,-1,0,0],"retain"),([0]*4,"retain"),([0,1,0,0],"candidate")]:
+            self.assertEqual(decision([{"test":{"by_label":changes}}]),expected)
