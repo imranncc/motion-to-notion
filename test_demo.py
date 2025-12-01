@@ -140,3 +140,9 @@ class DemoTests(unittest.TestCase):
         result = m.report()
         self.assertEqual(result["scope"],"synthetic only")
         self.assertEqual([len(v) for v in result["replay"].values()], [5]*4)
+
+    def test_explain_the_activity_report_and_hardware_limits(self):
+        from pathlib import Path
+        text = Path("README.md").read_text()
+        self.assertIn(f"{m.STRIDE} samples",text)
+        self.assertIn(" / ".join(m.LABELS),text)
