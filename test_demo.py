@@ -135,3 +135,8 @@ class DemoTests(unittest.TestCase):
             x, _, keys = m.matrix([trial])
             self.assertEqual(list(m.replay(model,trial)),
                              [(k[2], v) for k,v in zip(keys,model.predict(x))])
+
+    def test_emit_a_reproducible_synthetic_evaluation_report(self):
+        result = m.report()
+        self.assertEqual(result["scope"],"synthetic only")
+        self.assertEqual([len(v) for v in result["replay"].values()], [5]*4)
