@@ -100,3 +100,9 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(m.confusion("H","R")[3],[0,0,1,0])
         with self.assertRaises(ValueError):
             m.confusion("S","")
+
+    def test_compare_both_gates_on_identical_held_out_windows(self):
+        report = m.evaluate(m.dataset())
+        self.assertEqual(np.sum(report["conservative"]),20)
+        self.assertEqual(report["calibrated"][:3],report["conservative"][:3])
+        self.assertGreater(report["calibrated"][3][3],report["conservative"][3][3])
