@@ -1,0 +1,27 @@
+# Motion to Notion
+
+Train a small activity classifier and replay simulated accelerometer readings without a board. All traces are generated. No recorded motion or saved model is required.
+
+## Reproduce
+
+Use a fresh environment with Python 3.14 and run the following commands from this directory.
+
+~~~
+python3 -m pip install -r requirements.txt
+python3 -m unittest -v test_demo
+python3 motion.py
+~~~
+
+The JSON report contains four held-out groups and a rolling replay of group 3. Each confusion matrix has actual activities in rows and predictions in columns. The order S / W / R / H means sitting, walking, running and hopping. Row H column R counts hops classified as runs. Compare the two H rows and inspect the other rows for extra false alarms.
+
+## Data path
+
+A seed and activity select a three-axis signal measured in g with small noise. Each of four groups contains one 384-sample trial per activity at 50 Hz. Hold out one whole group before extracting 128-sample windows. Advance 64 samples at a time. Each trial supplies five overlapping windows. Group identifiers and offsets stay outside the classifier.
+
+For each axis and the magnitude, compute mean, population deviation, minimum, maximum and mean square. Append mean squared change in magnitude per second and magnitude range. Fit the scaler and balanced radial SVM on the three core training activities. Compare the original 85th percentile hop rule with midpoint thresholds when both training signals separate. Use the conservative rule if either range overlaps. Both gates require both thresholds.
+
+The rolling buffer reports window starts at 0, 64, 128, 192 and 256. A missing tick restarts warmup. Each trial starts with a new stream.
+
+## Scope
+
+These signals were designed to be distinguishable. Adjacent windows share samples. Counts demonstrate pipeline behavior and cannot establish human performance. A hardware study would need calibrated sensor units, clock and dropped-frame checks, consented independent participants, and a fresh evaluation after selecting thresholds. Board controls and display output are outside this replay.
