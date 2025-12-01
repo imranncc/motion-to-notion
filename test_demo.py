@@ -199,3 +199,10 @@ class DemoTests(unittest.TestCase):
         from stress import compare
         with self.assertRaises(ValueError):
             compare({"x":np.eye(4)},{"x":2*np.eye(4)})
+
+    def test_reserve_fresh_synthetic_groups_for_a_second_comparison(self):
+        from stress import holdout
+        train,test = holdout()
+        self.assertEqual({t.group for t in test},set(range(4,8)))
+        self.assertFalse({t.group for t in test} & {t.group for t in train})
+        self.assertEqual(m.matrix(test)[0].shape,(80,22))

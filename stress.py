@@ -49,3 +49,7 @@ def compare(reference, candidate):
                               delta=int(b.trace()-a.trace()),
                               by_label=(b.diagonal()-a.diagonal()).tolist())
     return result
+
+
+def holdout():
+    return m.dataset(), [m.simulate(g,k) for g in range(4,8) for k in m.LABELS]
