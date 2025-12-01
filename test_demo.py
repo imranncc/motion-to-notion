@@ -106,3 +106,9 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(np.sum(report["conservative"]),20)
         self.assertEqual(report["calibrated"][:3],report["conservative"][:3])
         self.assertGreater(report["calibrated"][3][3],report["conservative"][3][3])
+
+    def test_rotate_the_held_out_group_across_all_synthetic_trials(self):
+        reports = m.benchmark()
+        self.assertEqual([r["group"] for r in reports], list(range(4)))
+        for r in reports:
+            np.testing.assert_equal(np.sum(r["calibrated"],axis=1), [5]*4)

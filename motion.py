@@ -155,3 +155,8 @@ def evaluate(trials, holdout=3):
     return {"group":holdout, "labels":list(LABELS),
             "conservative":confusion(y,model.predict(x,True)),
             "calibrated":confusion(y,model.predict(x))}
+
+
+def benchmark():
+    trials = dataset()
+    return [evaluate(trials, group) for group in sorted({t.group for t in trials})]
