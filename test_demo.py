@@ -178,3 +178,11 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(np.trace(result["1.0"]),80)
         self.assertEqual(np.trace(result["0.5"]),20)
         self.assertEqual(result["0.5"][1],[20,0,0,0])
+
+    def test_augment_only_the_training_partition_with_weaker_motion(self):
+        from stress import augmented
+        train, test = m.split(m.dataset())
+        before = test[1].samples.copy()
+        model = augmented(train)
+        self.assertEqual(model.svm[0].n_samples_seen_, 135)
+        np.testing.assert_equal(test[1].samples, before)
