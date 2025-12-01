@@ -185,3 +185,11 @@ class Stream:
         self.count += 1
         if self.count >= WIDTH and (self.count-WIDTH) % STRIDE == 0:
             return features(np.stack(self.buffer))
+
+
+def replay(model, trial):
+    stream = Stream()
+    for tick, sample in enumerate(trial.samples):
+        vector = stream.push(tick, sample)
+        if vector is not None:
+            yield tick-WIDTH+1, str(model.predict(vector[None,:])[0])
