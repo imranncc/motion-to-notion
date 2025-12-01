@@ -193,3 +193,15 @@ def replay(model, trial):
         vector = stream.push(tick, sample)
         if vector is not None:
             yield tick-WIDTH+1, str(model.predict(vector[None,:])[0])
+
+
+def report():
+    train, test = split(dataset())
+    model = fit(train)
+    return {"scope":"synthetic only","folds":benchmark(),
+            "replay":{t.label:list(replay(model,t)) for t in test}}
+
+
+if __name__ == "__main__":
+    import json
+    print(json.dumps(report(), indent=2))
