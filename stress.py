@@ -20,3 +20,13 @@ def sweep(model, test):
         x, y, _ = m.matrix([scaled(t,factor) for t in test])
         results[str(factor)] = m.confusion(y, model.predict(x))
     return results
+
+
+def folds(fitter):
+    totals = {str(f):np.zeros((4,4),dtype=int) for f in FACTORS}
+    for group in range(4):
+        train,test = m.split(m.dataset(),group)
+        scores = sweep(fitter(train),test)
+        for key, counts in scores.items():
+            totals[key] += counts
+    return {k:v.tolist() for k,v in totals.items()}
