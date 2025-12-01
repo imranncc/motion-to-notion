@@ -112,3 +112,8 @@ class DemoTests(unittest.TestCase):
         self.assertEqual([r["group"] for r in reports], list(range(4)))
         for r in reports:
             np.testing.assert_equal(np.sum(r["calibrated"],axis=1), [5]*4)
+
+    def test_buffer_one_window_and_advance_by_the_training_stride(self):
+        s = m.Stream()
+        self.assertEqual([i for i in range(192) if s.push(i,[0,0,1]) is not None],[127,191])
+        self.assertEqual(len(s.buffer),128)
