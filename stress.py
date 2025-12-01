@@ -35,3 +35,17 @@ def folds(fitter):
 def augmented(train):
     variants = [scaled(t,f) for t in train for f in (.5,1.,1.25)]
     return m.fit(variants)
+
+
+def compare(reference, candidate):
+    if reference.keys() != candidate.keys():
+        raise ValueError("different test conditions")
+    result = {}
+    for factor, values in reference.items():
+        a,b = np.asarray(values),np.asarray(candidate[factor])
+        if a.shape != (4,4) or b.shape != a.shape or not np.array_equal(a.sum(1), b.sum(1)):
+            raise ValueError("different class support")
+        result[factor] = dict(reference=int(a.trace()),candidate=int(b.trace()),
+                              delta=int(b.trace()-a.trace()),
+                              by_label=(b.diagonal()-a.diagonal()).tolist())
+    return result
