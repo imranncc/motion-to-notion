@@ -211,3 +211,14 @@ class DemoTests(unittest.TestCase):
         from stress import decision
         for changes, expected in [([4,-1,0,0],"retain"),([0]*4,"retain"),([0,1,0,0],"candidate")]:
             self.assertEqual(decision([{"test":{"by_label":changes}}]),expected)
+
+    def test_keep_amplitude_augmentation_out_of_the_default_replay(self):
+        from stress import report
+        result = report()
+        self.assertEqual(result["decision"],"retain")
+        self.assertEqual(result["fresh"]["0.5"]["delta"],40)
+        self.assertEqual(result["fresh"]["1.0"]["by_label"],[0,0,0,-20])
+        self.assertEqual(result["development"]["1.0"]["delta"],-22)
+
+    def test_default_replay_keeps_normal_hops(self):
+        self.assertEqual([label for _,label in m.report()["replay"]["H"]],["H"]*5)

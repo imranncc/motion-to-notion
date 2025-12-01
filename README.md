@@ -25,3 +25,8 @@ The rolling buffer reports window starts at 0, 64, 128, 192 and 256. A missing t
 ## Scope
 
 These signals were designed to be distinguishable. Adjacent windows share samples. Counts demonstrate pipeline behavior and cannot establish human performance. A hardware study would need calibrated sensor units, clock and dropped-frame checks, consented independent participants, and a fresh evaluation after selecting thresholds. Board controls and display output are outside this replay.
+
+
+## Sensitivity check
+
+Run python3 stress.py for the comparison behind DECISIONS.md. The by_label array gives changes in correct predictions in S / W / R / H order, with negative entries indicating losses. The retain result keeps the original replay. Weak motion remains unreliable. Do not infer real-world accuracy from this demonstration.
