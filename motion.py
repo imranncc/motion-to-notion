@@ -146,3 +146,12 @@ def confusion(actual, predicted):
     for truth, guess in zip(actual, predicted):
         counts[LABELS.index(truth), LABELS.index(guess)] += 1
     return counts.tolist()
+
+
+def evaluate(trials, holdout=3):
+    train, test = split(trials, holdout)
+    model = fit(train)
+    x, y, _ = matrix(test)
+    return {"group":holdout, "labels":list(LABELS),
+            "conservative":confusion(y,model.predict(x,True)),
+            "calibrated":confusion(y,model.predict(x))}
