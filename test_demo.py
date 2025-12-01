@@ -161,3 +161,13 @@ class DemoTests(unittest.TestCase):
         for factor in (-1,0,np.nan,np.inf):
             with self.assertRaises(ValueError):
                 scaled(m.simulate(0,"S"),factor)
+
+    def test_collect_class_errors_across_a_fixed_amplitude_sweep(self):
+        from stress import sweep
+        train, test = m.split(m.dataset())
+        model = m.fit(train)
+        before = model.limits.copy()
+        results = sweep(model,test)
+        for table in results.values():
+            np.testing.assert_equal(np.sum(table,axis=1),[5]*4)
+        np.testing.assert_equal(before,model.limits)
