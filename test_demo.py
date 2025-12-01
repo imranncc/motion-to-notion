@@ -95,3 +95,8 @@ class DemoTests(unittest.TestCase):
         two = m.fit(m.split(trials)[0])
         np.testing.assert_equal(one.limits,two.limits)
         np.testing.assert_equal(one.svm[0].mean_,two.svm[0].mean_)
+
+    def test_count_actual_and_predicted_activities_in_a_fixed_order(self):
+        self.assertEqual(m.confusion("H","R")[3],[0,0,1,0])
+        with self.assertRaises(ValueError):
+            m.confusion("S","")
