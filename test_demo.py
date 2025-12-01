@@ -186,3 +186,16 @@ class DemoTests(unittest.TestCase):
         model = augmented(train)
         self.assertEqual(model.svm[0].n_samples_seen_, 135)
         np.testing.assert_equal(test[1].samples, before)
+
+    def test_compare_movement_variants_against_the_frozen_reference(self):
+        from stress import compare
+        a = np.eye(4,dtype=int)*5
+        b = a.copy()
+        b[1] = [5,0,0,0]
+        for first, second, delta in [(a,b,-5),(b,a,5),(a,a,0)]:
+            self.assertEqual(compare({"one":first},{"one":second})["one"]["delta"],delta)
+
+    def test_reject_incomparable_trials(self):
+        from stress import compare
+        with self.assertRaises(ValueError):
+            compare({"x":np.eye(4)},{"x":2*np.eye(4)})
