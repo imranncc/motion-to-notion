@@ -146,3 +146,18 @@ class DemoTests(unittest.TestCase):
         text = Path("README.md").read_text()
         self.assertIn(f"{m.STRIDE} samples",text)
         self.assertIn(" / ".join(m.LABELS),text)
+
+    def test_vary_synthetic_movement_while_preserving_vertical_gravity(self):
+        from stress import scaled
+        t = m.simulate(1,"R")
+        old = t.samples.copy()
+        small = scaled(t,.5)
+        self.assertEqual((small.group,small.label),(1,"R"))
+        np.testing.assert_allclose(small.samples[:,2],.5+.5*old[:,2])
+        np.testing.assert_equal(old,t.samples)
+
+    def test_reject_invalid_factors(self):
+        from stress import scaled
+        for factor in (-1,0,np.nan,np.inf):
+            with self.assertRaises(ValueError):
+                scaled(m.simulate(0,"S"),factor)
