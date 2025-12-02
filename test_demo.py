@@ -396,3 +396,15 @@ class DemoTests(unittest.TestCase):
             c.control("pressed",start+3000)
             c.control("released",start+3010)
             self.assertEqual(c.receiver.stream.count,0)
+
+    def test_generate_every_ordered_switch_between_two_activities(self):
+        import device as app
+        items=list(app.switches())
+        self.assertEqual(len(set((a,b) for a,b,_,_ in items)),12)
+        self.assertTrue(all(a!=b for a,b,_,_ in items))
+
+    def test_independent_transition_arrays(self):
+        import device as app
+        a,b,x,y=next(app.switches())
+        self.assertEqual(len(x),384)
+        self.assertFalse(np.shares_memory(x,y))
