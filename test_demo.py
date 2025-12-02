@@ -146,3 +146,20 @@ class DemoTests(unittest.TestCase):
         text = Path("README.md").read_text()
         self.assertIn(f"{m.STRIDE} samples",text)
         self.assertIn(" / ".join(m.LABELS),text)
+
+    def test_validate_time_and_acceleration_at_the_sensor_boundary(self):
+        import device as app
+        sample=[0,0,1]
+        r=app.Reading(0,sample)
+        sample[0]=5
+        self.assertEqual(r.xyz,(0,0,1))
+
+    def test_bad_ticks(self):
+        import device as app
+        for tick in (-1,True,.5):
+            with self.assertRaises(ValueError):app.Reading(tick,(0,0,1))
+
+    def test_bad_axes(self):
+        import device as app
+        for v in ([1,1],[0,0,float("nan")],[1,"x",0],[True,0,1]):
+            with self.assertRaises(ValueError):app.Reading(0,v)
