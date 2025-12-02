@@ -205,3 +205,10 @@ def routine(model):
     c.control("held",9500)
     trace.observe(9500,c.display)
     return trace.events
+
+
+def switches(group=3):
+    for a in m.LABELS:
+        for b in m.LABELS:
+            if a!=b:
+                yield a,b,m.simulate(group,a).samples,m.simulate(group,b).samples
