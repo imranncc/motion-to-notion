@@ -419,3 +419,14 @@ class DemoTests(unittest.TestCase):
     def test_short_switch(self):
         import device as app
         self.assertEqual(app.transition(None,[[0,0,1]]*50,[[0,0,1]]*50),[])
+
+    def test_compare_a_two_window_confirmation_rule_with_raw_labels(self):
+        import device as app
+        items=[app.Prediction(127+64*i,k) for i,k in enumerate("SWSWW")]
+        out=app.smooth(items)
+        self.assertEqual("".join(p.label for p in out),"SSSSW")
+        self.assertEqual(out[-1].end,383)
+
+    def test_no_votes(self):
+        import device as app
+        self.assertEqual(app.smooth([]),[])
