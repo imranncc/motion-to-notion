@@ -303,3 +303,20 @@ class DemoTests(unittest.TestCase):
         t.observe(12,"S")
         t.observe(15,"S")
         with self.assertRaises(ValueError):t.observe(14,"W")
+
+    def test_rehearse_a_complete_start_pause_resume_and_stop_sequence(self):
+        import device as app
+        events=app.routine(app.trained())
+        self.assertEqual([state for _,state in events],["idle","warm","S","idle","warm","W","idle","stop"])
+        self.assertEqual(events[5],(6640,"W"))
+
+    def test_reset_acquisition(self):
+        import device as app
+        c=app.Controller(None)
+        for start in [0,5000]:
+            c.control("pressed",start)
+            c.control("released",start+10)
+            for i in range(127):self.assertIsNone(c.sample(i,[0,0,1]))
+            c.control("pressed",start+3000)
+            c.control("released",start+3010)
+            self.assertEqual(c.receiver.stream.count,0)
