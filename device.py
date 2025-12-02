@@ -248,3 +248,14 @@ def metrics(results,start,source,target):
         if p.label==target and delay is None:
             delay=(p.end-start)*PERIOD
     return {"delay_ms":delay,"extra":max(0,changes-int(delay is not None))}
+
+
+def choose(rows):
+    saved=0
+    for row in rows:
+        raw,filtered=row["raw"],row["filtered"]
+        a,b=raw["delay_ms"],filtered["delay_ms"]
+        if a is not None and (b is None or b-a>m.STRIDE*PERIOD):
+            return "raw"
+        saved+=raw["extra"]-filtered["extra"]
+    return "filtered" if saved>0 else "raw"
