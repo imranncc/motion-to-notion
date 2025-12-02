@@ -450,3 +450,14 @@ class DemoTests(unittest.TestCase):
     def test_equal_scores_keep_reference(self):
         import device as app
         self.assertEqual(app.choose([]),"raw")
+
+    def test_report_raw_and_filtered_delays_for_all_twelve_switches(self):
+        import device as app
+        r=app.experiment(app.trained())
+        self.assertEqual(len(r["rows"]),12)
+        self.assertTrue(all(set(v)=={"pair","raw","filtered"} for v in r["rows"]))
+
+    def test_delay_in_sample_units(self):
+        import device as app
+        p=app.Prediction(447,"H")
+        self.assertEqual(app.metrics([p],384,"R","H")["delay_ms"],63*app.PERIOD)
