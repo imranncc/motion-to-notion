@@ -364,3 +364,20 @@ def main():
 
 if __name__=="__main__":
     main()
+
+
+class Indicator:
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.latest=None
+        self.shown="warm"
+
+    def update(self,prediction):
+        if self.latest is None or prediction.end-self.latest.end!=m.STRIDE:
+            self.shown=prediction.label
+        elif prediction.label==self.latest.label:
+            self.shown=prediction.label
+        self.latest=prediction
+        return self.shown
