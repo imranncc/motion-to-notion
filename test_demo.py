@@ -473,3 +473,14 @@ class DemoTests(unittest.TestCase):
         r=app.summarize([])
         self.assertIsNone(r["filtered"]["worst_ms"])
         self.assertEqual(r["choice"],"raw")
+
+    def test_pair_every_displayed_prediction_with_its_expected_activity(self):
+        import device as app
+        frames=app.timeline(app.trained(),"S","H")
+        self.assertEqual(len(frames),11)
+        self.assertEqual([f["start"] for f in frames if f["mixed"]],[320])
+        self.assertEqual(frames[5]["expected"],"H")
+
+    def test_reject_identical_activities(self):
+        import device as app
+        with self.assertRaises(ValueError):app.timeline(None,"S","S")

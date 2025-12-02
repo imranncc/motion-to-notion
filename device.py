@@ -283,3 +283,13 @@ def summarize(rows):
 def fresh(model):
     rows=[r for g in range(8,12) for r in experiment(model,g)["rows"]]
     return summarize(rows)
+
+
+def timeline(model,source,target,group=3):
+    if source==target:
+        raise ValueError("choose distinct labels")
+    x,y=[m.simulate(group,k).samples for k in (source,target)]
+    items=transition(model,x,y)
+    return [dict(start=p.start,end=p.end,ms=p.ready_ms,raw=p.label,filtered=q.label,
+                 expected=target if p.end>=len(x) else source,
+                 mixed=p.start<len(x)<=p.end) for p,q in zip(items,smooth(items))]
