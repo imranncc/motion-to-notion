@@ -526,3 +526,19 @@ class DemoTests(unittest.TestCase):
     def test_stable_joystick_log(self):
         import device as app
         self.assertEqual(app.routine(app.trained())[-1],(9500,"stop"))
+
+    def test_clear_pending_display_votes_across_interrupted_predictions(self):
+        import device as app
+        d=app.Indicator()
+        self.assertEqual(d.update(app.Prediction(127,"S")),"S")
+        self.assertEqual(d.update(app.Prediction(191,"R")),"S")
+        self.assertEqual(d.latest.label,"R")
+        self.assertEqual(d.update(app.Prediction(319,"W")),"W")
+
+    def test_display_reset_discards_votes(self):
+        import device as app
+        d=app.Indicator()
+        d.update(app.Prediction(127,"W"))
+        d.reset()
+        self.assertEqual(d.shown,"warm")
+        self.assertIsNone(d.latest)
