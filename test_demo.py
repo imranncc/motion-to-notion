@@ -461,3 +461,15 @@ class DemoTests(unittest.TestCase):
         import device as app
         p=app.Prediction(447,"H")
         self.assertEqual(app.metrics([p],384,"R","H")["delay_ms"],63*app.PERIOD)
+
+    def test_check_the_display_rule_on_four_unseen_synthetic_groups(self):
+        import device as app
+        r=app.fresh(app.trained())
+        self.assertEqual(r["pairs"],48)
+        self.assertEqual(r["raw"]["misses"],0)
+
+    def test_empty_timing_report(self):
+        import device as app
+        r=app.summarize([])
+        self.assertIsNone(r["filtered"]["worst_ms"])
+        self.assertEqual(r["choice"],"raw")
