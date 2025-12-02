@@ -211,3 +211,17 @@ class DemoTests(unittest.TestCase):
         import device as app
         for end,label in [(126,"R"),(130,"unknown")]:
             with self.assertRaises(ValueError):app.Prediction(end,label)
+
+    def test_classify_complete_windows_through_the_existing_model(self):
+        import device as app
+        model=app.trained()
+        trial=m.simulate(3,"W")
+        q=app.Receiver()
+        got=[p for i,v in enumerate(trial.samples) if (p:=app.classify(q,model,app.Reading(i,v)))]
+        self.assertEqual([(p.start,p.label) for p in got],list(m.replay(model,trial)))
+
+    def test_no_inference_while_warming(self):
+        import device as app
+        q=app.Receiver()
+        for i in range(127):
+            self.assertIsNone(app.classify(q,None,app.Reading(i,[0,0,1])))
