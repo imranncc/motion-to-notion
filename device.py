@@ -29,3 +29,14 @@ def tick_for(ms):
     if abs(ms-tick*PERIOD)>4:
         raise ValueError("timing jitter")
     return tick
+
+
+def continuity(previous,current):
+    if previous is None:
+        return "start"
+    delta=current.tick-previous.tick
+    if delta==0:
+        return "duplicate" if current==previous else "conflict"
+    if delta<0:
+        return "reverse"
+    return "next" if delta==1 else "gap"
