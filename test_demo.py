@@ -225,3 +225,19 @@ class DemoTests(unittest.TestCase):
         q=app.Receiver()
         for i in range(127):
             self.assertIsNone(app.classify(q,None,app.Reading(i,[0,0,1])))
+
+    def test_translate_joystick_holds_into_single_control_events(self):
+        import device as app
+        for delay,out in [(1999,"toggle"),(2000,"stop"),(2001,"stop")]:
+            b=app.Button()
+            b.event("pressed",5)
+            self.assertEqual(b.event("released",delay+5),out)
+
+    def test_hold_is_single_use(self):
+        import device as app
+        b=app.Button()
+        b.event("pressed",0)
+        b.event("pressed",1000)
+        self.assertEqual(b.event("held",2000),"stop")
+        self.assertIsNone(b.event("released",2001))
+        with self.assertRaises(ValueError):b.event("pressed",1)
