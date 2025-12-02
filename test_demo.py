@@ -517,3 +517,12 @@ class DemoTests(unittest.TestCase):
         import device as app
         page=app.document(app.trained())
         for token in ("fetch(","XMLHttpRequest","localStorage"):self.assertNotIn(token,page)
+
+    def test_expose_separate_commands_for_timing_evidence_and_visual_replay(self):
+        import device as app
+        self.assertTrue(callable(app.main))
+        self.assertEqual(app.PERIOD,20)
+
+    def test_stable_joystick_log(self):
+        import device as app
+        self.assertEqual(app.routine(app.trained())[-1],(9500,"stop"))

@@ -348,3 +348,19 @@ for(const [ms,state] of data.controls){
  const li=document.createElement("li");li.textContent=(ms/1000).toFixed(2)+" s · "+data.lights[state][0];el("log").append(li);
 }
 render();</script></html>"""
+
+
+def main():
+    import json, argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--html",action="store_true")
+    model=trained()
+    if parser.parse_args().html:
+        print(document(model))
+    else:
+        print(json.dumps({"development":summarize(experiment(model)["rows"]),
+                          "fresh":fresh(model),"controls":routine(model)},indent=2))
+
+
+if __name__=="__main__":
+    main()
