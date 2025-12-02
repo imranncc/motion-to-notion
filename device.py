@@ -233,3 +233,18 @@ def smooth(results):
         previous=p.label
         output.append(Prediction(p.end,shown))
     return output
+
+
+def metrics(results,start,source,target):
+    last=source
+    changes=0
+    delay=None
+    for p in results:
+        if p.end<start:
+            continue
+        if p.label!=last:
+            changes+=1
+        last=p.label
+        if p.label==target and delay is None:
+            delay=(p.end-start)*PERIOD
+    return {"delay_ms":delay,"extra":max(0,changes-int(delay is not None))}
