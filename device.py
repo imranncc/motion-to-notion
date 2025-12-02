@@ -17,3 +17,15 @@ class Reading:
                                    or not isfinite(v) for v in self.xyz):
             raise ValueError("invalid acceleration")
         object.__setattr__(self,"xyz",tuple(map(float,self.xyz)))
+
+
+PERIOD = 1000//m.HZ
+
+
+def tick_for(ms):
+    if type(ms) is not int or ms < 0:
+        raise ValueError("invalid timestamp")
+    tick = (ms+PERIOD//2)//PERIOD
+    if abs(ms-tick*PERIOD)>4:
+        raise ValueError("timing jitter")
+    return tick
