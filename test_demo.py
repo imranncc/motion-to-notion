@@ -200,3 +200,14 @@ class DemoTests(unittest.TestCase):
         q.accept(app.Reading(5,[0,0,1]))
         with self.assertRaises(ValueError):q.accept(app.Reading(1,[0,0,1]))
         self.assertEqual(q.stream.count,0)
+
+    def test_attach_the_covered_interval_to_each_prediction(self):
+        import device as app
+        p=app.Prediction(127,"S")
+        self.assertEqual((p.start,p.ready_ms),(0,2540))
+        self.assertEqual(app.Prediction(191,"W").start,64)
+
+    def test_invalid_predictions(self):
+        import device as app
+        for end,label in [(126,"R"),(130,"unknown")]:
+            with self.assertRaises(ValueError):app.Prediction(end,label)

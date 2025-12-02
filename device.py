@@ -68,3 +68,21 @@ class Receiver:
             self.clear()
         self.last=r
         return self.stream.push(r.tick,r.xyz)
+
+
+@dataclass(frozen=True)
+class Prediction:
+    end: int
+    label: str
+
+    def __post_init__(self):
+        if type(self.end) is not int or self.end<m.WIDTH-1 or self.label not in m.LABELS:
+            raise ValueError("invalid prediction")
+
+    @property
+    def start(self):
+        return self.end-m.WIDTH+1
+
+    @property
+    def ready_ms(self):
+        return self.end*PERIOD
