@@ -505,3 +505,15 @@ class DemoTests(unittest.TestCase):
         import device as app
         self.assertIn("default-src 'none'",app.panel())
         self.assertNotIn(" src=",app.panel())
+
+    def test_scrub_mixed_windows_and_compare_raw_and_filtered_labels(self):
+        import device as app
+        page=app.document(app.trained())
+        self.assertIn("step.stepUp()",page)
+        self.assertIn("step.stepDown()",page)
+        self.assertIn('pair.value="S → H"',page)
+
+    def test_no_remote_playback(self):
+        import device as app
+        page=app.document(app.trained())
+        for token in ("fetch(","XMLHttpRequest","localStorage"):self.assertNotIn(token,page)

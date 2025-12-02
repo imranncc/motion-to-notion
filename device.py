@@ -322,3 +322,29 @@ input{width:100%;accent-color:#99ecd4}output{display:block;padding:14px 0;font-v
 <output id=clock aria-live=polite></output><button id=prev>Previous</button>
 <button id=next>Next</button> <button id=reset>Show switch</button>
 <p id=note></p><h2>Joystick rehearsal</h2><p>Tap to start or pause. Hold for two seconds to stop. This log shows a simulated run.</p><ol id=log></ol>"""
+
+
+def document(model):
+    import json
+    return panel()+"<script>const data="+json.dumps(playback(model))+"""
+const el=id=>document.getElementById(id),pair=el("pair"),step=el("step");
+for(const k of Object.keys(data.switches)) pair.add(new Option(k,k));
+pair.value="S → H";
+function render(){
+ const i=Number(step.value),f=data.switches[pair.value][i];
+ for(const k of ["expected","raw","filtered"]){
+  const [name,color]=data.lights[f[k]],dot=document.createElement("i");
+  dot.style.background=color;el(k).replaceChildren(dot,name);
+ }
+ el("clock").textContent="Window "+(i+1)+" of 11 · "+(f.ms/1000).toFixed(2)+" s · Readings "+f.start+"–"+f.end;
+ el("note").textContent=f.mixed?"Mixed window. This one spans the activity switch.":"Each step advances 64 samples or 1.28 seconds.";
+ el("prev").disabled=i===0;el("next").disabled=i===10;
+}
+el("prev").onclick=()=>{step.stepDown();render()};
+el("next").onclick=()=>{step.stepUp();render()};
+step.oninput=pair.onchange=render;
+el("reset").onclick=()=>{step.value=5;render()};
+for(const [ms,state] of data.controls){
+ const li=document.createElement("li");li.textContent=(ms/1000).toFixed(2)+" s · "+data.lights[state][0];el("log").append(li);
+}
+render();</script></html>"""
