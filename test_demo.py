@@ -440,3 +440,13 @@ class DemoTests(unittest.TestCase):
         import device as app
         self.assertIsNone(app.metrics([],384,"S","W")["delay_ms"])
         self.assertEqual(app.metrics([app.Prediction(384,"W")],384,"S","W")["delay_ms"],0)
+
+    def test_reject_smoothing_that_trades_missed_switches_for_steadier_lights(self):
+        import device as app
+        for delay,expected in [(1280,"filtered"),(1281,"raw"),(None,"raw")]:
+            r={"raw":{"delay_ms":0,"extra":1},"filtered":{"delay_ms":delay,"extra":0}}
+            self.assertEqual(app.choose([r]),expected)
+
+    def test_equal_scores_keep_reference(self):
+        import device as app
+        self.assertEqual(app.choose([]),"raw")
