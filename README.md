@@ -30,3 +30,12 @@ These signals were designed to be distinguishable. Adjacent windows share sample
 ## Sensitivity check
 
 Run python3 stress.py for the comparison behind DECISIONS.md. The by_label array gives changes in correct predictions in S / W / R / H order, with negative entries indicating losses. The retain result keeps the original replay. Weak motion remains unreliable. Do not infer real-world accuracy from this demonstration.
+
+
+## Explore the device replay
+
+Run python3 device.py for the switch experiment. Run python3 device.py --html > replay.html and open replay.html locally. Select a pair and step through predictions. The expected label follows the most recent sample. Window six includes both activities. Raw predictions update immediately. The second display waits for two matching votes before switching.
+
+The underlying signal changes after 384 readings at 50 Hz. The first window spans samples 0 to 127. Its last sample arrives at 2.54 seconds. A new prediction arrives every 1.28 seconds. The joystick log uses a tap to start or pause and a two-second hold to stop. Pausing clears the buffer. Identical duplicate samples are ignored. A gap restarts acquisition. An out-of-order sample invalidates the current window.
+
+This report is a synthetic timing experiment. Browser navigation steps through precomputed predictions. It does not measure hardware response time.
