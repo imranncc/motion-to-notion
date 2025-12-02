@@ -185,3 +185,23 @@ class Trace:
         self.last=ms
         if not self.events or self.events[-1][1]!=state:
             self.events.append((ms,state))
+
+
+def routine(model):
+    c=Controller(model)
+    trace=Trace()
+    trace.observe(0,c.display)
+    for base,label in [(100,"S"),(4100,"W")]:
+        c.control("pressed",base-50)
+        c.control("released",base)
+        trace.observe(base,c.display)
+        for i,v in enumerate(m.simulate(3,label,160).samples):
+            c.sample(base//PERIOD+i,v)
+            trace.observe(base+i*PERIOD,c.display)
+        c.control("pressed",base+3210)
+        c.control("released",base+3250)
+        trace.observe(base+3250,c.display)
+    c.control("pressed",7500)
+    c.control("held",9500)
+    trace.observe(9500,c.display)
+    return trace.events
