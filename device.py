@@ -298,3 +298,27 @@ def timeline(model,source,target,group=3):
 def playback(model):
     return {"lights":LIGHTS,"switches":{a+" → "+b:timeline(model,a,b)
             for a,b,_,_ in switches()},"controls":routine(model)}
+
+
+def panel():
+    return """<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Motion to Notion • Activity replay</title>
+<style>
+body{margin:7vh auto;padding:0 5vw;max-width:900px;background:#102026;color:#f0f5ed;font:16px/1.5 system-ui}
+h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.045em;margin:8px 0}
+small,label{color:#a4dfd0}select,button{padding:10px;border:1px solid #60817f;border-radius:10px;background:#1c3539;color:white;font:inherit}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:22px 0}
+section{background:#1c3539;border-radius:17px;padding:20px}b{display:block;font-size:26px;margin-top:12px}
+i{display:inline-block;width:17px;height:17px;border:1px solid #fff;border-radius:50%;margin-right:10px}
+input{width:100%;accent-color:#99ecd4}output{display:block;padding:14px 0;font-variant-numeric:tabular-nums}
+</style><small>ACTIVITY LAB / SYNTHETIC SIGNALS</small><h1>Motion to Notion</h1>
+<p>Explore how movement becomes an activity label. The signal switches after 7.68 seconds. Each prediction covers the previous 128 readings.</p>
+<label>Activity switch <select id=pair></select></label>
+<main><section>Expected<b id=expected></b></section><section>First prediction<b id=raw></b></section>
+<section>Two matching votes<b id=filtered></b></section></main>
+<label>Window <input type=range id=step min=0 max=10 value=5></label>
+<output id=clock aria-live=polite></output><button id=prev>Previous</button>
+<button id=next>Next</button> <button id=reset>Show switch</button>
+<p id=note></p><h2>Joystick rehearsal</h2><p>Tap to start or pause. Hold for two seconds to stop. This log shows a simulated run.</p><ol id=log></ol>"""

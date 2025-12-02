@@ -495,3 +495,13 @@ class DemoTests(unittest.TestCase):
         import device as app
         import json
         self.assertEqual(len(json.loads(json.dumps(app.LIGHTS))),7)
+
+    def test_render_a_keyboard_accessible_activity_comparison(self):
+        import device as app
+        self.assertIn("type=range",app.panel())
+        self.assertIn("aria-live=polite",app.panel())
+
+    def test_offline_signal_page(self):
+        import device as app
+        self.assertIn("default-src 'none'",app.panel())
+        self.assertNotIn(" src=",app.panel())
