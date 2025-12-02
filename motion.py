@@ -174,7 +174,11 @@ class Stream:
         self.count = 0
 
     def push(self, tick, sample):
-        x = np.asarray(sample, dtype=float)
+        try:
+            x = np.asarray(sample, dtype=float)
+        except (TypeError, ValueError, OverflowError) as error:
+            self.reset()
+            raise ValueError("bad sample") from error
         if x.shape != (3,) or not np.isfinite(x).all():
             self.reset()
             raise ValueError("bad sample")
