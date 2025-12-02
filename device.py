@@ -131,3 +131,26 @@ def light(state):
     if state not in LIGHTS:
         raise ValueError("unknown display")
     return LIGHTS[state]
+
+
+class Controller:
+    def __init__(self,model):
+        self.model=model
+        self.button=Button()
+        self.receiver=Receiver()
+        self.mode="idle"
+        self.display="idle"
+
+    def control(self,kind,ms):
+        if self.mode=="stop":
+            return
+        event=self.button.event(kind,ms)
+        if event is None:
+            return
+        self.receiver.clear()
+        if event=="stop":
+            self.mode=self.display="stop"
+        elif self.mode=="idle":
+            self.mode,self.display="active","warm"
+        else:
+            self.mode=self.display="idle"
