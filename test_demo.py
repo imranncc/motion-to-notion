@@ -163,3 +163,13 @@ class DemoTests(unittest.TestCase):
         import device as app
         for v in ([1,1],[0,0,float("nan")],[1,"x",0],[True,0,1]):
             with self.assertRaises(ValueError):app.Reading(0,v)
+
+    def test_convert_elapsed_milliseconds_into_nominal_sample_ticks(self):
+        import device as app
+        for n in range(1,201):
+            for jitter in (-4,0,4):self.assertEqual(app.tick_for(20*n+jitter),n)
+
+    def test_ambiguous_timing(self):
+        import device as app
+        for ms in (-1,5,10,15,25,30.0):
+            with self.assertRaises(ValueError):app.tick_for(ms)
