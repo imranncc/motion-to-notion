@@ -98,3 +98,24 @@ def classify(receiver,model,r):
 def trained():
     train,_=m.split(m.dataset())
     return m.fit(train)
+
+
+class Button:
+    def __init__(self):
+        self.down=None
+        self.last=-1
+
+    def event(self,kind,ms):
+        if kind not in ("pressed","held","released") or type(ms) is not int or ms<0 or ms<self.last:
+            raise ValueError("control event")
+        self.last=ms
+        if kind=="pressed":
+            if self.down is None:
+                self.down=ms
+        elif self.down is not None:
+            if ms-self.down>=2000:
+                self.down=None
+                return "stop"
+            if kind=="released":
+                self.down=None
+                return "toggle"
