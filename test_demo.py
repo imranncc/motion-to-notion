@@ -268,3 +268,25 @@ class DemoTests(unittest.TestCase):
         c.control("pressed",2010)
         c.control("released",2020)
         self.assertEqual(c.mode,"stop")
+
+    def test_suppress_stale_labels_during_sensor_recovery(self):
+        import device as app
+        c=app.Controller(app.trained())
+        c.sample(0,[0,0,1])
+        self.assertEqual(c.receiver.stream.count,0)
+        c.control("pressed",0)
+        c.control("released",1)
+        for i,v in enumerate(m.simulate(3,"S",128).samples):c.sample(i,v)
+        self.assertEqual(c.display,"S")
+        c.sample(130,[0,0,1])
+        self.assertEqual((c.display,c.receiver.dropped),("warm",2))
+
+    def test_invalid_input_blanks_lamp(self):
+        import device as app
+        c=app.Controller(None)
+        c.control("pressed",0)
+        c.control("released",1)
+        c.sample(0,[0,0,1])
+        with self.assertRaises(ValueError):c.sample(1,[0,0,np.inf])
+        self.assertEqual(c.receiver.stream.count,0)
+        self.assertEqual(c.display,"warm")

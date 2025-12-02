@@ -154,3 +154,20 @@ class Controller:
             self.mode,self.display="active","warm"
         else:
             self.mode=self.display="idle"
+
+
+    def sample(self,tick,xyz):
+        if self.mode!="active":
+            return None
+        try:
+            reading=Reading(tick,xyz)
+            if continuity(self.receiver.last,reading)=="gap":
+                self.display="warm"
+            result=classify(self.receiver,self.model,reading)
+        except (ValueError,TypeError,FloatingPointError):
+            self.receiver.clear()
+            self.display="warm"
+            raise
+        if result is not None:
+            self.display=result.label
+        return result
