@@ -241,3 +241,12 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(b.event("held",2000),"stop")
         self.assertIsNone(b.event("released",2001))
         with self.assertRaises(ValueError):b.event("pressed",1)
+
+    def test_map_each_activity_to_a_readable_led_indicator(self):
+        import device as app
+        self.assertEqual([app.light(k)[0] for k in m.LABELS],["Sitting","Walking","Running","Hopping"])
+        self.assertEqual(app.light("H")[1],"#ffff00")
+
+    def test_unknown_lamp(self):
+        import device as app
+        with self.assertRaises(ValueError):app.light("X")

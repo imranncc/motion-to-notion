@@ -119,3 +119,15 @@ class Button:
             if kind=="released":
                 self.down=None
                 return "toggle"
+
+
+LIGHTS={"S":("Sitting","#0000ff"),"W":("Walking","#00ff00"),
+        "R":("Running","#ff0000"),"H":("Hopping","#ffff00"),
+        "idle":("Paused","#323232"),"warm":("Collecting","#323232"),
+        "stop":("Stopped","#000000")}
+
+
+def light(state):
+    if state not in LIGHTS:
+        raise ValueError("unknown display")
+    return LIGHTS[state]
