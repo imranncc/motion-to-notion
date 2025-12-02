@@ -222,3 +222,14 @@ def transition(model,x,y):
         if p is not None:
             results.append(p)
     return results
+
+
+def smooth(results):
+    shown=previous=None
+    output=[]
+    for p in results:
+        if shown is None or previous==p.label:
+            shown=p.label
+        previous=p.label
+        output.append(Prediction(p.end,shown))
+    return output
