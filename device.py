@@ -86,3 +86,15 @@ class Prediction:
     @property
     def ready_ms(self):
         return self.end*PERIOD
+
+
+def classify(receiver,model,r):
+    vector=receiver.accept(r)
+    if vector is not None:
+        label=str(model.predict(vector[None,:])[0])
+        return Prediction(r.tick,label)
+
+
+def trained():
+    train,_=m.split(m.dataset())
+    return m.fit(train)
