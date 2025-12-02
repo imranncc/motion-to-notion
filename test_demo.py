@@ -250,3 +250,21 @@ class DemoTests(unittest.TestCase):
     def test_unknown_lamp(self):
         import device as app
         with self.assertRaises(ValueError):app.light("X")
+
+    def test_clear_the_previous_activity_when_playback_pauses(self):
+        import device as app
+        c=app.Controller(None)
+        for i,state in enumerate(["warm","idle","warm"]):
+            c.control("pressed",10*i)
+            c.control("released",10*i+1)
+            self.assertEqual(c.display,state)
+
+    def test_terminal_stop(self):
+        import device as app
+        c=app.Controller(None)
+        c.control("pressed",0)
+        c.control("held",2000)
+        c.control("released",2001)
+        c.control("pressed",2010)
+        c.control("released",2020)
+        self.assertEqual(c.mode,"stop")
