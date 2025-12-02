@@ -212,3 +212,13 @@ def switches(group=3):
         for b in m.LABELS:
             if a!=b:
                 yield a,b,m.simulate(group,a).samples,m.simulate(group,b).samples
+
+
+def transition(model,x,y):
+    receiver=Receiver()
+    results=[]
+    for tick,v in enumerate(list(x)+list(y)):
+        p=classify(receiver,model,Reading(tick,v))
+        if p is not None:
+            results.append(p)
+    return results

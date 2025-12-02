@@ -408,3 +408,14 @@ class DemoTests(unittest.TestCase):
         a,b,x,y=next(app.switches())
         self.assertEqual(len(x),384)
         self.assertFalse(np.shares_memory(x,y))
+
+    def test_replay_a_switch_without_resetting_the_rolling_buffer(self):
+        import device as app
+        _,_,x,y=next(app.switches())
+        result=app.transition(app.trained(),x,y)
+        self.assertEqual([p.start for p in result],list(range(0,641,64)))
+        self.assertEqual((result[5].start,result[5].end),(320,447))
+
+    def test_short_switch(self):
+        import device as app
+        self.assertEqual(app.transition(None,[[0,0,1]]*50,[[0,0,1]]*50),[])
