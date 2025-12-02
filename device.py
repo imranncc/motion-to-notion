@@ -268,3 +268,18 @@ def experiment(model,group=3):
         rows.append(dict(pair=a+" to "+b,raw=metrics(result,len(x),a,b),
                          filtered=metrics(smooth(result),len(x),a,b)))
     return {"rows":rows,"choice":choose(rows)}
+
+
+def summarize(rows):
+    report={"pairs":len(rows),"choice":choose(rows)}
+    for kind in ("raw","filtered"):
+        delays=[v[kind]["delay_ms"] for v in rows if v[kind]["delay_ms"] is not None]
+        report[kind]=dict(misses=len(rows)-len(delays),
+                          extra=sum(v[kind]["extra"] for v in rows),
+                          worst_ms=max(delays,default=None))
+    return report
+
+
+def fresh(model):
+    rows=[r for g in range(8,12) for r in experiment(model,g)["rows"]]
+    return summarize(rows)
