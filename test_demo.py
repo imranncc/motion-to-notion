@@ -555,3 +555,17 @@ class DemoTests(unittest.TestCase):
     def test_reject_large_smoothing_delay(self):
         import device as app
         self.assertEqual(app.choose([{"raw":{"delay_ms":100,"extra":4},"filtered":{"delay_ms":1450,"extra":0}}]),"raw")
+
+    def test_guard_the_display_choice_against_missed_activity_switches(self):
+        import device as app
+        r=app.fresh(app.trained())
+        self.assertEqual(r["choice"],"filtered")
+        self.assertEqual((r["raw"]["extra"],r["filtered"]["extra"]),(4,0))
+        self.assertEqual((r["raw"]["worst_ms"],r["filtered"]["worst_ms"]),(2540,3820))
+        self.assertEqual((r["raw"]["misses"],r["filtered"]["misses"]),(0,0))
+
+    def test_miss_overrides_extra_changes(self):
+        import device as app
+        good={"raw":{"delay_ms":0,"extra":3},"filtered":{"delay_ms":0,"extra":0}}
+        bad={"raw":{"delay_ms":1260,"extra":0},"filtered":{"delay_ms":None,"extra":0}}
+        self.assertEqual(app.choose([good,bad]),"raw")
