@@ -173,3 +173,13 @@ class DemoTests(unittest.TestCase):
         import device as app
         for ms in (-1,5,10,15,25,30.0):
             with self.assertRaises(ValueError):app.tick_for(ms)
+
+    def test_classify_duplicated_missing_and_reversed_readings(self):
+        import device as app
+        r=app.Reading(3,[0,0,1])
+        for tick,label in [(2,"reverse"),(3,"duplicate"),(4,"next"),(6,"gap")]:
+            self.assertEqual(app.continuity(r,app.Reading(tick,r.xyz)),label)
+
+    def test_conflicting_duplicates(self):
+        import device as app
+        self.assertEqual(app.continuity(app.Reading(0,[0,1,1]),app.Reading(0,[1,1,1])),"conflict")
