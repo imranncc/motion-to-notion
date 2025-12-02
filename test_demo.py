@@ -290,3 +290,16 @@ class DemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):c.sample(1,[0,0,np.inf])
         self.assertEqual(c.receiver.stream.count,0)
         self.assertEqual(c.display,"warm")
+
+    def test_record_display_transitions_without_retaining_sensor_arrays(self):
+        import device as app
+        t=app.Trace()
+        for i,v in enumerate(["warm","S","S","W"]):t.observe(i,v)
+        self.assertEqual(t.events,[(0,"warm"),(1,"S"),(3,"W")])
+
+    def test_late_display_event(self):
+        import device as app
+        t=app.Trace()
+        t.observe(12,"S")
+        t.observe(15,"S")
+        with self.assertRaises(ValueError):t.observe(14,"W")

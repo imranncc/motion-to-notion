@@ -171,3 +171,17 @@ class Controller:
         if result is not None:
             self.display=result.label
         return result
+
+
+class Trace:
+    def __init__(self):
+        self.events=[]
+        self.last=-1
+
+    def observe(self,ms,state):
+        light(state)
+        if type(ms) is not int or ms<0 or ms<self.last:
+            raise ValueError("event time")
+        self.last=ms
+        if not self.events or self.events[-1][1]!=state:
+            self.events.append((ms,state))
