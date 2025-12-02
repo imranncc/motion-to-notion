@@ -430,3 +430,13 @@ class DemoTests(unittest.TestCase):
     def test_no_votes(self):
         import device as app
         self.assertEqual(app.smooth([]),[])
+
+    def test_measure_detection_delay_and_extra_display_transitions(self):
+        import device as app
+        items=[app.Prediction(383,"S"),app.Prediction(447,"R"),app.Prediction(511,"W")]
+        self.assertEqual(app.metrics(items,384,"S","W"),{"delay_ms":2540,"extra":1})
+
+    def test_no_detection_distinct_from_immediate(self):
+        import device as app
+        self.assertIsNone(app.metrics([],384,"S","W")["delay_ms"])
+        self.assertEqual(app.metrics([app.Prediction(384,"W")],384,"S","W")["delay_ms"],0)
