@@ -183,3 +183,20 @@ class DemoTests(unittest.TestCase):
     def test_conflicting_duplicates(self):
         import device as app
         self.assertEqual(app.continuity(app.Reading(0,[0,1,1]),app.Reading(0,[1,1,1])),"conflict")
+
+    def test_recover_a_rolling_window_after_a_discontinuity(self):
+        import device as app
+        q=app.Receiver()
+        r=app.Reading(0,[0,0,1])
+        q.accept(r)
+        q.accept(r)
+        self.assertEqual((q.stream.count,q.repeats),(1,1))
+        q.accept(app.Reading(5,r.xyz))
+        self.assertEqual((q.dropped,q.stream.count),(4,1))
+
+    def test_rewind_flushes_history(self):
+        import device as app
+        q=app.Receiver()
+        q.accept(app.Reading(5,[0,0,1]))
+        with self.assertRaises(ValueError):q.accept(app.Reading(1,[0,0,1]))
+        self.assertEqual(q.stream.count,0)

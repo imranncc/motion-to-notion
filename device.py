@@ -40,3 +40,31 @@ def continuity(previous,current):
     if delta<0:
         return "reverse"
     return "next" if delta==1 else "gap"
+
+
+class Receiver:
+    def __init__(self):
+        self.stream=m.Stream()
+        self.last=None
+        self.dropped=0
+        self.repeats=0
+        self.rejected=0
+
+    def clear(self):
+        self.stream.reset()
+        self.last=None
+
+    def accept(self,r):
+        kind=continuity(self.last,r)
+        if kind=="duplicate":
+            self.repeats+=1
+            return None
+        if kind in ("reverse","conflict"):
+            self.rejected+=1
+            self.clear()
+            raise ValueError(kind)
+        if kind=="gap":
+            self.dropped+=r.tick-self.last.tick-1
+            self.clear()
+        self.last=r
+        return self.stream.push(r.tick,r.xyz)
