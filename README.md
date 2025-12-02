@@ -39,3 +39,6 @@ Run python3 device.py for the switch experiment. Run python3 device.py --html > 
 The underlying signal changes after 384 readings at 50 Hz. The first window spans samples 0 to 127. Its last sample arrives at 2.54 seconds. A new prediction arrives every 1.28 seconds. The joystick log uses a tap to start or pause and a two-second hold to stop. Pausing clears the buffer. Identical duplicate samples are ignored. A gap restarts acquisition. An out-of-order sample invalidates the current window.
 
 This report is a synthetic timing experiment. Browser navigation steps through precomputed predictions. It does not measure hardware response time.
+
+
+The optional Indicator class holds a steady display between votes. Call reset() on pause. Use the original Prediction object for raw timing. The selection rule rejects new misses, any increase beyond one stride and ties in extra display transitions. The measured comparison and its limits are recorded in DECISIONS.md.
