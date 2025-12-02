@@ -293,3 +293,8 @@ def timeline(model,source,target,group=3):
     return [dict(start=p.start,end=p.end,ms=p.ready_ms,raw=p.label,filtered=q.label,
                  expected=target if p.end>=len(x) else source,
                  mixed=p.start<len(x)<=p.end) for p,q in zip(items,smooth(items))]
+
+
+def playback(model):
+    return {"lights":LIGHTS,"switches":{a+" → "+b:timeline(model,a,b)
+            for a,b,_,_ in switches()},"controls":routine(model)}

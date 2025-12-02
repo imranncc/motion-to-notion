@@ -484,3 +484,14 @@ class DemoTests(unittest.TestCase):
     def test_reject_identical_activities(self):
         import device as app
         with self.assertRaises(ValueError):app.timeline(None,"S","S")
+
+    def test_export_synthetic_playback_data_without_raw_accelerometer_axes(self):
+        import device as app
+        r=app.playback(app.trained())
+        self.assertEqual(sum(map(len,r["switches"].values())),132)
+        self.assertNotIn("xyz",str(r))
+
+    def test_serializable_light_legend(self):
+        import device as app
+        import json
+        self.assertEqual(len(json.loads(json.dumps(app.LIGHTS))),7)
