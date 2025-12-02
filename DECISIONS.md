@@ -24,3 +24,10 @@ Each cell gives correct labels out of 80 synthetic windows. Development rotates 
 | 1.25 | 79 | 65 | 80 | 65 |
 
 The variant recovered every walking and running window lost at half amplitude on fresh groups. At normal amplitude it missed all twenty hopping windows. The preselected rule rejects this trade. Leave motion.py unchanged and retain stress.py for comparison. Weak movement remains a known failure. The fresh groups have now informed a decision. A future candidate needs independent evaluation data.
+
+
+## Keep smoothing optional
+
+On the twelve directional switches, confirming a new label twice reduced extra display transitions from one to zero. The maximum delay rose from 2.54 to 3.82 seconds. In a separate check with groups 8 through 11, all 48 switches were detected by both approaches. The extra transitions fell from four to zero with the same worst-case delay increase.
+
+Use the two-vote rule for an optional steady display. Keep raw timestamps and raw classifications for timing-sensitive consumers. A pause clears the last vote. A discontinuity starts a fresh decision. The timing experiment uses clean synthetic traces and does not resolve the weak-motion failure.

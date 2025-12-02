@@ -542,3 +542,16 @@ class DemoTests(unittest.TestCase):
         d.reset()
         self.assertEqual(d.shown,"warm")
         self.assertIsNone(d.latest)
+
+    def test_match_incremental_display_updates_to_the_offline_comparison(self):
+        import device as app
+        model=app.trained()
+        for a,b,x,y in app.switches():
+            raw=app.transition(model,x,y)
+            display=app.Indicator()
+            self.assertEqual([display.update(p) for p in raw],[p.label for p in app.smooth(raw)])
+            self.assertEqual(display.latest,raw[-1])
+
+    def test_reject_large_smoothing_delay(self):
+        import device as app
+        self.assertEqual(app.choose([{"raw":{"delay_ms":100,"extra":4},"filtered":{"delay_ms":1450,"extra":0}}]),"raw")
