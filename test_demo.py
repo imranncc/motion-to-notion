@@ -222,3 +222,177 @@ class DemoTests(unittest.TestCase):
 
     def test_default_replay_keeps_normal_hops(self):
         self.assertEqual([label for _,label in m.report()["replay"]["H"]],["H"]*5)
+
+    def test_validate_time_and_acceleration_at_the_sensor_boundary(self):
+        import device as app
+        sample=[0,0,1]
+        r=app.Reading(0,sample)
+        sample[0]=5
+        self.assertEqual(r.xyz,(0,0,1))
+
+    def test_bad_ticks(self):
+        import device as app
+        for tick in (-1,True,.5):
+            with self.assertRaises(ValueError):app.Reading(tick,(0,0,1))
+
+    def test_bad_axes(self):
+        import device as app
+        for v in ([1,1],[0,0,float("nan")],[1,"x",0],[True,0,1]):
+            with self.assertRaises(ValueError):app.Reading(0,v)
+
+    def test_convert_elapsed_milliseconds_into_nominal_sample_ticks(self):
+        import device as app
+        for n in range(1,201):
+            for jitter in (-4,0,4):self.assertEqual(app.tick_for(20*n+jitter),n)
+
+    def test_ambiguous_timing(self):
+        import device as app
+        for ms in (-1,5,10,15,25,30.0):
+            with self.assertRaises(ValueError):app.tick_for(ms)
+
+    def test_classify_duplicated_missing_and_reversed_readings(self):
+        import device as app
+        r=app.Reading(3,[0,0,1])
+        for tick,label in [(2,"reverse"),(3,"duplicate"),(4,"next"),(6,"gap")]:
+            self.assertEqual(app.continuity(r,app.Reading(tick,r.xyz)),label)
+
+    def test_conflicting_duplicates(self):
+        import device as app
+        self.assertEqual(app.continuity(app.Reading(0,[0,1,1]),app.Reading(0,[1,1,1])),"conflict")
+
+    def test_recover_a_rolling_window_after_a_discontinuity(self):
+        import device as app
+        q=app.Receiver()
+        r=app.Reading(0,[0,0,1])
+        q.accept(r)
+        q.accept(r)
+        self.assertEqual((q.stream.count,q.repeats),(1,1))
+        q.accept(app.Reading(5,r.xyz))
+        self.assertEqual((q.dropped,q.stream.count),(4,1))
+
+    def test_rewind_flushes_history(self):
+        import device as app
+        q=app.Receiver()
+        q.accept(app.Reading(5,[0,0,1]))
+        with self.assertRaises(ValueError):q.accept(app.Reading(1,[0,0,1]))
+        self.assertEqual(q.stream.count,0)
+
+    def test_attach_the_covered_interval_to_each_prediction(self):
+        import device as app
+        p=app.Prediction(127,"S")
+        self.assertEqual((p.start,p.ready_ms),(0,2540))
+        self.assertEqual(app.Prediction(191,"W").start,64)
+
+    def test_invalid_predictions(self):
+        import device as app
+        for end,label in [(126,"R"),(130,"unknown")]:
+            with self.assertRaises(ValueError):app.Prediction(end,label)
+
+    def test_classify_complete_windows_through_the_existing_model(self):
+        import device as app
+        model=app.trained()
+        trial=m.simulate(3,"W")
+        q=app.Receiver()
+        got=[p for i,v in enumerate(trial.samples) if (p:=app.classify(q,model,app.Reading(i,v)))]
+        self.assertEqual([(p.start,p.label) for p in got],list(m.replay(model,trial)))
+
+    def test_no_inference_while_warming(self):
+        import device as app
+        q=app.Receiver()
+        for i in range(127):
+            self.assertIsNone(app.classify(q,None,app.Reading(i,[0,0,1])))
+
+    def test_translate_joystick_holds_into_single_control_events(self):
+        import device as app
+        for delay,out in [(1999,"toggle"),(2000,"stop"),(2001,"stop")]:
+            b=app.Button()
+            b.event("pressed",5)
+            self.assertEqual(b.event("released",delay+5),out)
+
+    def test_hold_is_single_use(self):
+        import device as app
+        b=app.Button()
+        b.event("pressed",0)
+        b.event("pressed",1000)
+        self.assertEqual(b.event("held",2000),"stop")
+        self.assertIsNone(b.event("released",2001))
+        with self.assertRaises(ValueError):b.event("pressed",1)
+
+    def test_map_each_activity_to_a_readable_led_indicator(self):
+        import device as app
+        self.assertEqual([app.light(k)[0] for k in m.LABELS],["Sitting","Walking","Running","Hopping"])
+        self.assertEqual(app.light("H")[1],"#ffff00")
+
+    def test_unknown_lamp(self):
+        import device as app
+        with self.assertRaises(ValueError):app.light("X")
+
+    def test_clear_the_previous_activity_when_playback_pauses(self):
+        import device as app
+        c=app.Controller(None)
+        for i,state in enumerate(["warm","idle","warm"]):
+            c.control("pressed",10*i)
+            c.control("released",10*i+1)
+            self.assertEqual(c.display,state)
+
+    def test_terminal_stop(self):
+        import device as app
+        c=app.Controller(None)
+        c.control("pressed",0)
+        c.control("held",2000)
+        c.control("released",2001)
+        c.control("pressed",2010)
+        c.control("released",2020)
+        self.assertEqual(c.mode,"stop")
+
+    def test_suppress_stale_labels_during_sensor_recovery(self):
+        import device as app
+        c=app.Controller(app.trained())
+        c.sample(0,[0,0,1])
+        self.assertEqual(c.receiver.stream.count,0)
+        c.control("pressed",0)
+        c.control("released",1)
+        for i,v in enumerate(m.simulate(3,"S",128).samples):c.sample(i,v)
+        self.assertEqual(c.display,"S")
+        c.sample(130,[0,0,1])
+        self.assertEqual((c.display,c.receiver.dropped),("warm",2))
+
+    def test_invalid_input_blanks_lamp(self):
+        import device as app
+        c=app.Controller(None)
+        c.control("pressed",0)
+        c.control("released",1)
+        c.sample(0,[0,0,1])
+        with self.assertRaises(ValueError):c.sample(1,[0,0,np.inf])
+        self.assertEqual(c.receiver.stream.count,0)
+        self.assertEqual(c.display,"warm")
+
+    def test_record_display_transitions_without_retaining_sensor_arrays(self):
+        import device as app
+        t=app.Trace()
+        for i,v in enumerate(["warm","S","S","W"]):t.observe(i,v)
+        self.assertEqual(t.events,[(0,"warm"),(1,"S"),(3,"W")])
+
+    def test_late_display_event(self):
+        import device as app
+        t=app.Trace()
+        t.observe(12,"S")
+        t.observe(15,"S")
+        with self.assertRaises(ValueError):t.observe(14,"W")
+
+    def test_rehearse_a_complete_start_pause_resume_and_stop_sequence(self):
+        import device as app
+        events=app.routine(app.trained())
+        self.assertEqual([state for _,state in events],["idle","warm","S","idle","warm","W","idle","stop"])
+        self.assertEqual(events[5],(6640,"W"))
+
+    def test_reset_acquisition(self):
+        import device as app
+        c=app.Controller(None)
+        for start in [0,5000]:
+            c.control("pressed",start)
+            c.control("released",start+10)
+            for i in range(127):self.assertIsNone(c.sample(i,[0,0,1]))
+            c.control("pressed",start+3000)
+            c.control("released",start+3010)
+            self.assertEqual(c.receiver.stream.count,0)
