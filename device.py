@@ -259,3 +259,12 @@ def choose(rows):
             return "raw"
         saved+=raw["extra"]-filtered["extra"]
     return "filtered" if saved>0 else "raw"
+
+
+def experiment(model,group=3):
+    rows=[]
+    for a,b,x,y in switches(group):
+        result=transition(model,x,y)
+        rows.append(dict(pair=a+" to "+b,raw=metrics(result,len(x),a,b),
+                         filtered=metrics(smooth(result),len(x),a,b)))
+    return {"rows":rows,"choice":choose(rows)}
