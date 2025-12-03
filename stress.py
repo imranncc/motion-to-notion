@@ -45,6 +45,9 @@ def compare(reference, candidate):
         a,b = np.asarray(values),np.asarray(candidate[factor])
         if a.shape != (4,4) or b.shape != a.shape or not np.array_equal(a.sum(1), b.sum(1)):
             raise ValueError("different class support")
+        for matrix in (a, b):
+            if matrix.dtype.kind not in "iu" or (matrix < 0).any():
+                raise ValueError("expected nonnegative integer counts")
         result[factor] = dict(reference=int(a.trace()),candidate=int(b.trace()),
                               delta=int(b.trace()-a.trace()),
                               by_label=(b.diagonal()-a.diagonal()).tolist())
