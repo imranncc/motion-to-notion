@@ -225,14 +225,8 @@ def transition(model,x,y):
 
 
 def smooth(results):
-    shown=previous=None
-    output=[]
-    for p in results:
-        if shown is None or previous==p.label:
-            shown=p.label
-        previous=p.label
-        output.append(Prediction(p.end,shown))
-    return output
+    indicator = Indicator()
+    return [Prediction(p.end, indicator.update(p)) for p in results]
 
 
 def metrics(results,start,source,target):
@@ -362,10 +356,6 @@ def main():
                           "fresh":fresh(model),"controls":routine(model)},indent=2))
 
 
-if __name__=="__main__":
-    main()
-
-
 class Indicator:
     def __init__(self):
         self.reset()
@@ -381,3 +371,7 @@ class Indicator:
             self.shown=prediction.label
         self.latest=prediction
         return self.shown
+
+
+if __name__=="__main__":
+    main()
