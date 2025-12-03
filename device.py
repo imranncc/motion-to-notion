@@ -310,10 +310,11 @@ input{width:100%;accent-color:#99ecd4}output{display:block;padding:14px 0;font-v
 </style><small>ACTIVITY LAB / SYNTHETIC SIGNALS</small><h1>Motion to Notion</h1>
 <p>Explore how movement becomes an activity label. The signal switches after 7.68 seconds. Each prediction covers the previous 128 readings.</p>
 <label>Activity switch <select id=pair></select></label>
-<main><section>Expected<b id=expected></b></section><section>First prediction<b id=raw></b></section>
-<section>Two matching votes<b id=filtered></b></section></main>
 <label>Window <input type=range id=step min=0 max=10 value=5></label>
-<output id=clock aria-live=polite></output><button id=prev>Previous</button>
+<div role="status" aria-atomic="true" aria-live=polite>
+<main><section>Expected<b id=expected></b></section><section>Raw prediction<b id=raw></b></section>
+<section>Two matching votes<b id=filtered></b></section></main>
+<span id=clock style="display:block;padding:14px 0"></span></div><button id=prev>Previous</button>
 <button id=next>Next</button> <button id=reset>Show switch</button>
 <p id=note></p><h2>Joystick rehearsal</h2><p>Tap to start or pause. Hold for two seconds to stop. This log shows a simulated run.</p><ol id=log></ol>"""
 
