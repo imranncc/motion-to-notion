@@ -24,3 +24,10 @@ class EffortTests(unittest.TestCase):
             m, _ = e.fit([[1], [3], [999], [999]], [0, 1]*2, [1, 1, 2, 2], [2], flag)
             self.assertEqual(m[0].mean_[0], 2)
             self.assertEqual(m[1].class_weight, "balanced" if flag else None)
+
+    def test_ranking_can_hide_every_miss(self):
+        r = e.metrics([0, 1], [0, 0], ["W", "H"], [-2, -1])
+        self.assertEqual((r["auc"], r["recall"], r["f1"], r["precision"]), (1, 0, 0, None))
+        self.assertEqual(r["correct_by_code"]["H"], 0)
+        with self.assertRaises(ValueError):
+            e.metrics([0, 1], [0, 2], ["W", "H"])

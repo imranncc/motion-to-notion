@@ -39,3 +39,18 @@ def fit(x, y, groups, held, balanced=False):
         kernel="rbf", gamma="scale", C=1, random_state=28,
         class_weight="balanced" if balanced else None))
     return model.fit(x[train], np.asarray(y)[train]), test
+
+
+def metrics(y, pred, codes, scores=None):
+    y, pred, codes = map(np.asarray, (y, pred, codes))
+    if (y.ndim != 1 or pred.shape != y.shape or codes.shape != y.shape
+            or set(y) != {0, 1} or not set(pred) <= {0, 1}):
+        raise ValueError("invalid evaluation")
+    cm = confusion_matrix(y, pred, labels=[0, 1])
+    tn, fp, fn, tp = map(int, cm.ravel())
+    return dict(counts=cm.tolist(), accuracy=(tn+tp)/len(y),
+                precision=tp/(tp+fp) if tp+fp else None, recall=tp/(tp+fn),
+                f1=2*tp/(2*tp+fp+fn),
+                auc=None if scores is None else float(roc_auc_score(y, scores)),
+                correct_by_code={str(c): float(np.mean(pred[codes == c] == y[codes == c]))
+                                 for c in np.unique(codes)})
