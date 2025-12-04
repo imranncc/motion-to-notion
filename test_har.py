@@ -26,3 +26,9 @@ class TableTests(unittest.TestCase):
         for codes in ([1], [6]*3):
             with self.assertRaises(ValueError):
                 har.table(har.AXES, rows, codes, [1]*3)
+
+    def test_counts(self):
+        a = har.fixture([0, 1])
+        self.assertEqual(np.bincount(a.y).tolist(), [52, 16])
+        np.testing.assert_array_equal(a.x[:34], har.fixture([0]).x)
+        self.assertFalse(np.array_equal(a.x[:34], a.x[34:]))
