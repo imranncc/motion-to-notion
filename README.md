@@ -1,8 +1,24 @@
 # Motion to Notion
 
+An independent motion-classification project for exploring what survives a change in sensor amplitude.
+
 A synthetic accelerometer switches from sitting to hopping. The classifier sees 128 readings at once. What should the display show while that window still contains both activities?
 
 Train a small classifier, interrupt the stream and compare immediate labels with a display that waits for two matching votes. Everything runs locally with generated signals. No board, account or recorded movement is required.
+
+## Compare activity and effort proxies
+
+After setup below, run
+
+    python3 -m examples.paired
+    python3 compare_effort.py
+    python3 effort_report.py > effort.html
+
+Open effort.html locally. Start with **Pi · half**. The dynamic model ranks all higher windows above lower ones, yet misses 20 of 40 higher windows. The existing grouped activity calls miss the same 20. Change to **Pi · full** and compare the radius with the dynamic features. Then select **HAR · generated** to see what weighting buys and costs on a different target.
+
+[Signal path and policies](docs/effort.md) · [Reproduction and diagnosis](runbooks/effort.md)
+
+Effort here means a binary activity grouping. All examples are synthetic. The comparison never changes the display.
 
 ## First run
 
@@ -40,7 +56,7 @@ S, W, R and H mean sitting, walking, running and hopping. Each 50 Hz trial yield
 
 On 48 generated switches the optional steady display removed four extra transitions. Worst detection delay rose from 2.54 to 3.82 seconds. The raw prediction remains available. Adjacent windows share samples, and these constructed signals cannot establish accuracy on people or physical display latency.
 
-For the optional browser check, install desktop Chrome and run `python3 -m pip install -r requirements-browser.txt` followed by `python3 check_browser.py` with assertions enabled.
+For the optional browser check, install desktop Chrome and run `python3 -m pip install -r requirements-browser.txt` followed by `python3 check_browser.py` with assertions enabled. The optional browser check runs on Python 3.13 or earlier, because greenlet 3.1.1 publishes no wheel for Python 3.14.
 
 [Architecture](docs/architecture.md) · [Data contracts](docs/contracts.md) · [Experiment results](DECISIONS.md) · [Recovery](runbooks/recovery.md)
 
