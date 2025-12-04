@@ -42,3 +42,16 @@ def table(names, rows, codes, groups):
         raise ValueError("no eligible rows")
     return Batch(x[keep], np.asarray(y)[keep].astype(int),
                  np.asarray(groups)[keep], np.asarray(codes)[keep])
+
+
+def fixture(groups):
+    rows, codes, ids = [], [], []
+    for group in groups:
+        rng = np.random.default_rng([203, group])
+        for code, count in enumerate((10, 4, 4, 8, 8, 3), 1):
+            center = (0.4, 1.1, -1.1, 0, -0.2, 2)[code-1]
+            for _ in range(count):
+                rows.append(rng.normal([center, 0, 0], 0.52))
+                codes.append(code)
+                ids.append(group)
+    return table(AXES, rows, codes, ids)
