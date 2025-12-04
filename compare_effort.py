@@ -23,3 +23,27 @@ def named(train, test):
             score(features, y, groups, test.groups, codes, flag)
             for name, features in [("means", x), ("radius", effort.radial(x))]
             for flag in (False, True)}
+
+
+def pi(factor=1.0):
+    import paired
+    import motion
+    train, _ = motion.split(motion.dataset())
+    test = []
+    for group in range(8, 12):
+        for label in motion.LABELS:
+            trial = motion.simulate(group, label)
+            gravity = np.array([0, 0, 1])
+            samples = gravity + factor * (trial.samples - gravity)
+            test.append(motion.Trial(group, label, samples))
+    x, codes, keys = motion.matrix(train + test)
+    groups = np.array([k[0] for k in keys])
+    y = paired.proxy(codes)
+    held = range(8, 12)
+    _, mask = effort.partition(y, groups, held)
+    ref = paired.proxy(motion.fit(train).predict(x[mask]))
+    rows = {"activity": effort.metrics(y[mask], ref, codes[mask])}
+    for name in ("means", "radius", "dynamic"):
+        features = paired.dynamic(x) if name == "dynamic" else paired.project(x, name)
+        rows[name] = score(features, y, groups, held, codes, reference=ref)
+    return rows
