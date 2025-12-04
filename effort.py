@@ -28,3 +28,14 @@ def partition(y, groups, held):
     if any(set(y[mask]) != {0, 1} for mask in (test, ~test)):
         raise ValueError("both classes required")
     return ~test, test
+
+
+def fit(x, y, groups, held, balanced=False):
+    train, test = partition(y, groups, held)
+    x = np.asarray(x, dtype=float)
+    if x.ndim != 2 or len(x) != len(train) or not np.isfinite(x).all():
+        raise ValueError("invalid predictors")
+    model = make_pipeline(StandardScaler(), SVC(
+        kernel="rbf", gamma="scale", C=1, random_state=28,
+        class_weight="balanced" if balanced else None))
+    return model.fit(x[train], np.asarray(y)[train]), test

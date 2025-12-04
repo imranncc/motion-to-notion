@@ -18,3 +18,9 @@ class EffortTests(unittest.TestCase):
         for groups, held in [([1]*4, [1]), (y, [0]), (y, [2]), ([1, 2], [2])]:
             with self.assertRaises(ValueError):
                 e.partition(y, groups, held)
+
+    def test_scaler_ignores_holdout(self):
+        for flag in (True, False):
+            m, _ = e.fit([[1], [3], [999], [999]], [0, 1]*2, [1, 1, 2, 2], [2], flag)
+            self.assertEqual(m[0].mean_[0], 2)
+            self.assertEqual(m[1].class_weight, "balanced" if flag else None)
