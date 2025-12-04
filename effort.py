@@ -15,3 +15,16 @@ def radial(means):
     if not np.isfinite(out).all():
         raise ValueError("invalid radius")
     return out
+
+
+def partition(y, groups, held):
+    y, groups = np.asarray(y), np.asarray(groups)
+    if y.ndim != 1 or groups.shape != y.shape or groups.dtype.kind not in "iu":
+        raise ValueError("invalid groups")
+    held = set(held)
+    if not held or not held < set(groups):
+        raise ValueError("unknown or empty split")
+    test = np.isin(groups, list(held))
+    if any(set(y[mask]) != {0, 1} for mask in (test, ~test)):
+        raise ValueError("both classes required")
+    return ~test, test
