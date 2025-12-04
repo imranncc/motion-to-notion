@@ -11,3 +11,10 @@ class EffortTests(unittest.TestCase):
         for x in ([[1, 2]], [[1e308]*3], [[np.nan]*3]):
             with self.assertRaises(ValueError):
                 e.radial(x)
+
+    def test_partition(self):
+        y = [0, 1, 0, 1]
+        self.assertEqual(e.partition(y, [1, 1, 2, 2], [2])[1].tolist(), [False]*2+[True]*2)
+        for groups, held in [([1]*4, [1]), (y, [0]), (y, [2]), ([1, 2], [2])]:
+            with self.assertRaises(ValueError):
+                e.partition(y, groups, held)
