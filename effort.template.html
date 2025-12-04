@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Motion to Notion • Missed movement</title>
+<style>
+body{margin:auto;max-width:890px;padding:5vw;background:#f6f5ef;color:#162d34;font:17px/1.45 system-ui}
+small,dt{font:600 13px monospace;color:#12645b}h1{font:normal clamp(36px,6vw,64px)/1.05 Georgia;margin:24px 0}
+select{padding:9px;background:white;color:inherit;font:inherit;border:1px solid #15665e}
+section{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr))}
+article{padding:18px;background:white;border-top:4px solid #12645b}h2{margin:0;font-size:20px}
+strong{display:block;color:#a13922;font-size:24px}meter{width:100%;accent-color:#a13922}
+dl{display:grid;grid-template-columns:1fr auto}dd{margin:0;font-variant-numeric:tabular-nums}
+</style>
+<small>MOTION TO NOTION / SYNTHETIC REPLAY</small>
+<h1>Which movements disappear?</h1>
+<p>Try half amplitude. A strong ranking can still miss higher activity at the model’s threshold. These are activity proxies, never measurements of personal exertion.</p>
+<label>Signal <select id="signal"></select></label>
+<p id="policy"></p><section aria-live="polite"></section>
+<p>Counts show actual lower and higher rows, each split by lower then higher predictions. A dash means unavailable. Differences count calls that disagree with the four-activity model after grouping.</p>
+<script>
+const data=__ROWS__, pick=document.querySelector('select')
+for(const name of Object.keys(data)) pick.add(new Option(name,name))
+function draw(){
+ document.querySelector('#policy').textContent=pick.value.startsWith('Pi')?
+ 'Higher = running or hopping. Lower = sitting or walking.':
+ 'Higher = stairs in either direction. Lower = level walking, sitting or standing. Lying excluded.'
+ const fmt=x=>x==null?'—':x.toFixed(3)
+ document.querySelector('section').innerHTML=Object.entries(data[pick.value]).map(([name,r])=>{
+  const [[tn,fp],[fn,tp]]=r.counts
+  const items={'Lower':[tn,fp].join(' / '),'Higher':[fn,tp].join(' / '),'False alarms':fp,
+   Recall:fmt(r.recall),Precision:fmt(r.precision),F1:fmt(r.f1),'ROC AUC':fmt(r.auc),Differences:r.disagree??'—'}
+  return '<article><h2>'+name+'</h2><strong>'+fn+' of '+(fn+tp)+' missed</strong><meter aria-label="Missed fraction" value="'+fn+'" max="'+(fn+tp)+'"></meter><dl>'+
+   Object.entries(items).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl></article>'
+ }).join('')
+}
+pick.onchange=draw
+pick.value='Pi · half'
+draw()
+</script></html>
