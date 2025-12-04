@@ -55,3 +55,7 @@ class PairTests(unittest.TestCase):
             event = m.accept(device.Reading(i, (0, 0, 1)))
         self.assertTrue(event["disagree"])
         self.assertEqual(event["code"], "W")
+
+    def test_example(self):
+        from examples.paired import trace
+        self.assertEqual(list(trace()), [f"{i} R 1 0" for i in range(127, 384, 64)])
