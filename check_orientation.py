@@ -2,14 +2,14 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
-from lab import page
+from orientation import page
 from decision import report
 
 
 def check():
     reference = report()
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
-        path = Path(tmp) / "lab.html"
+        path = Path(tmp) / "orientation.html"
         path.write_text(page(), encoding="utf-8")
         browser = pw.chromium.launch(channel="chrome", headless=True)
         tab = browser.new_page(offline=True)

@@ -12,4 +12,4 @@ This comparison tests sensitivity to a synthetic transformation. The same genera
 
 At normal amplitude, the upright reference classified all 80 windows correctly in each cohort. At 30° it labeled every sitting and running window as walking. The seven-feature model restored those 40 predictions. At 50% amplitude and 30°, both got 20 correct. Magnitude recovered 20 sitting windows and lost 20 walking windows. The comparison therefore retains the reference. The later groups have now been inspected. Use new groups for any further model selection.
 
-Run `python3 comparison.py` for full-model changes relative to upright at equal amplitude. Run `python3 decision.py` to compare both models under identical conditions. The change array follows sitting, walking, running, hopping. Run `python3 lab.py > lab.html` for the aggregate tables.
+Run `python3 comparison.py` for full-model changes relative to upright at equal amplitude. Run `python3 decision.py` to compare both models under identical conditions. The change array follows sitting, walking, running, hopping. Run `python3 orientation.py > orientation.html` for the aggregate tables.

@@ -1,11 +1,11 @@
 import unittest
-import lab
+import orientation
 import decision
 
 
-class LabTests(unittest.TestCase):
+class OrientationTests(unittest.TestCase):
     def test_page_contains_only_local_aggregate_results(self):
-        page = lab.page()
+        page = orientation.page()
         self.assertIn("default-src 'none'", page)
         for token in ("__DATA__", "fetch(", "https://", '"samples"', '"xyz"'):
             self.assertNotIn(token, page)
