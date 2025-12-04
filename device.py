@@ -307,7 +307,7 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1
 section{background:#1c3539;border-radius:17px;padding:20px}b{display:block;font-size:26px;margin-top:12px}
 i{display:inline-block;width:17px;height:17px;border:1px solid #fff;border-radius:50%;margin-right:10px}
 input{width:100%;accent-color:#99ecd4}output{display:block;padding:14px 0;font-variant-numeric:tabular-nums}
-</style><small>ACTIVITY LAB / SYNTHETIC SIGNALS</small><h1>Motion to Notion</h1>
+</style><small>ACTIVITY REPLAY / SYNTHETIC SIGNALS</small><h1>Motion to Notion</h1>
 <p>Explore how movement becomes an activity label. The signal switches after 7.68 seconds. Each prediction covers the previous 128 readings.</p>
 <label>Activity switch <select id=pair></select></label>
 <label>Window <input type=range id=step min=0 max=10 value=5></label>

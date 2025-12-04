@@ -6,7 +6,7 @@ import decision
 
 def page():
     data = json.dumps(decision.report(), separators=(",", ":")).replace("<", r"\u003c")
-    return Path(__file__).with_name("lab.template.html").read_text().replace("__DATA__", data)
+    return Path(__file__).with_name("orientation.template.html").read_text().replace("__DATA__", data)
 
 
 if __name__ == "__main__":
