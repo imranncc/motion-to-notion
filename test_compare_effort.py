@@ -30,3 +30,9 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(half["dynamic"]["counts"][1], [20, 20])
         self.assertEqual(half["dynamic"]["disagree"], 0)
         self.assertGreater(half["radius"]["disagree"], 0)
+
+    def test_nested_views(self):
+        rows = c.pi()
+        self.assertEqual(set(rows), {"activity", "means", "radius", "dynamic", "variation", "jerk"})
+        for view in ("variation", "jerk"):
+            self.assertLess(rows[view]["counts"][1][0], rows["radius"]["counts"][1][0])
