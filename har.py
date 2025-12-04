@@ -23,3 +23,22 @@ def select(names, rows):
     if not np.isfinite(means).all():
         raise ValueError("nonfinite mean")
     return means
+
+
+class Batch(NamedTuple):
+    x: np.ndarray
+    y: np.ndarray
+    groups: np.ndarray
+    codes: np.ndarray
+
+
+def table(names, rows, codes, groups):
+    x = select(names, rows)
+    if not len(x) == len(codes) == len(groups):
+        raise ValueError("unaligned table")
+    y = [target(c) for c in codes]
+    keep = np.array([v is not None for v in y])
+    if not keep.any():
+        raise ValueError("no eligible rows")
+    return Batch(x[keep], np.asarray(y)[keep].astype(int),
+                 np.asarray(groups)[keep], np.asarray(codes)[keep])
