@@ -43,3 +43,11 @@ On 48 generated switches the optional steady display removed four extra transiti
 For the optional browser check, install desktop Chrome and run `python3 -m pip install -r requirements-browser.txt` followed by `python3 check_browser.py` with assertions enabled.
 
 [Architecture](docs/architecture.md) · [Data contracts](docs/contracts.md) · [Experiment results](DECISIONS.md) · [Recovery](runbooks/recovery.md)
+
+## Turn the sensor
+
+Run `python3 lab.py > lab.html` and open the page locally. Compare the two confusion matrices at 30° and full strength. Select **Show a hidden trade-off**. Both totals become 20 out of 80. Read the sitting and walking rows to see which activity each model loses.
+
+[Experiment and decision rule](docs/mounting.md) · [Device rehearsal](docs/device-check.md)
+
+Run `python3 check_lab.py` with the optional browser dependencies to compare all 32 settings against the Python report at two viewport widths.
