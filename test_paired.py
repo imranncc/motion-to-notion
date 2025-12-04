@@ -14,3 +14,12 @@ class PairTests(unittest.TestCase):
         self.assertEqual(p.project([x], "radius").tolist(), [[0, 0, 1, 1]])
         with self.assertRaises(ValueError):
             p.project([x[:4]], "means")
+
+    def test_cancellation(self):
+        z = np.tile([0., 0., 1.], (128, 1))
+        x = motion.features(z)
+        z[::2, 2] += .5
+        z[1::2, 2] -= .5
+        a, b = p.dynamic([x, motion.features(z)])
+        np.testing.assert_array_equal(a[:4], b[:4])
+        self.assertTrue(np.all(b[4:] > a[4:]))
