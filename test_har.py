@@ -9,3 +9,11 @@ class TableTests(unittest.TestCase):
         for code in (0, 7, True, 1.0, "2"):
             with self.assertRaises(ValueError):
                 har.target(code)
+
+    def test_named_projection(self):
+        names = ("other", *har.AXES[::-1], "other")
+        self.assertEqual(har.select(names, [[9, 3, 2, 1, 8]]).tolist(), [[1, 2, 3]])
+        for schema, x in [(har.AXES[:2], [[1, 2]]), (har.AXES, [[1, 2]]),
+                          ((*har.AXES, har.AXES[0]), [[1]*4]), (har.AXES, [[np.nan]*3])]:
+            with self.assertRaises(ValueError):
+                har.select(schema, x)
