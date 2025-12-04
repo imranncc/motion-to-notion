@@ -23,3 +23,16 @@ class PairTests(unittest.TestCase):
         a, b = p.dynamic([x, motion.features(z)])
         np.testing.assert_array_equal(a[:4], b[:4])
         self.assertTrue(np.all(b[4:] > a[4:]))
+
+    def test_gap_and_duplicate(self):
+        model = p.trained()
+        ticks = []
+        for i, row in enumerate(motion.simulate(3, "H").samples):
+            if i == 128:
+                continue
+            r = device.Reading(i, tuple(row))
+            event = model.accept(r)
+            self.assertIsNone(model.accept(r))
+            if event:
+                ticks.append(event["end"])
+        self.assertEqual(ticks, [127, 256, 320])
