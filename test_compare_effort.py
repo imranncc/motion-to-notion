@@ -21,3 +21,12 @@ class CompareTests(unittest.TestCase):
         for row in rows.values():
             self.assertEqual(list(map(sum, row["counts"])), [40, 40])
             self.assertEqual(set(row["correct_by_code"]), set("SWRH"))
+
+    def test_shift(self):
+        full, half = c.pi(), c.pi(.5)
+        for key in ("means", "radius", "dynamic"):
+            self.assertEqual(full[key]["support"], half[key]["support"])
+        self.assertNotEqual(full["dynamic"]["counts"], half["dynamic"]["counts"])
+        self.assertEqual(half["dynamic"]["counts"][1], [20, 20])
+        self.assertEqual(half["dynamic"]["disagree"], 0)
+        self.assertGreater(half["radius"]["disagree"], 0)

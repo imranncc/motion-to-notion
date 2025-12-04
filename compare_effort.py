@@ -47,3 +47,12 @@ def pi(factor=1.0):
         features = paired.dynamic(x) if name == "dynamic" else paired.project(x, name)
         rows[name] = score(features, y, groups, held, codes, reference=ref)
     return rows
+
+
+def report():
+    return {"HAR · generated": named(har.fixture(range(6)), har.fixture(range(6, 9))),
+            "Pi · full": pi(), "Pi · half": pi(.5)}
+
+
+if __name__ == "__main__":
+    print(json.dumps(report(), indent=2, allow_nan=False))
