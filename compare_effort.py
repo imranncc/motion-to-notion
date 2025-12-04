@@ -46,6 +46,10 @@ def pi(factor=1.0):
     for name in ("means", "radius", "dynamic"):
         features = paired.dynamic(x) if name == "dynamic" else paired.project(x, name)
         rows[name] = score(features, y, groups, held, codes, reference=ref)
+    both = paired.dynamic(x)
+    for key, column in (("variation", 4), ("jerk", 5)):
+        subset = both[:, [0, 1, 2, 3, column]]
+        rows[key] = score(subset, y, groups, held, codes, reference=ref)
     return rows
 
 
