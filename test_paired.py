@@ -36,3 +36,22 @@ class PairTests(unittest.TestCase):
             if event:
                 ticks.append(event["end"])
         self.assertEqual(ticks, [127, 256, 320])
+
+    def test_parity(self):
+        m = p.trained()
+        for trial in motion.split(motion.dataset())[1]:
+            x, _, _ = motion.matrix([trial])
+            rows = list(p.replay(trial))
+            self.assertEqual([r["code"] for r in rows], m.activity.predict(x).tolist())
+            self.assertEqual([r["higher"] for r in rows], m.binary.predict(p.dynamic(x)).tolist())
+            self.assertEqual([r["end"] for r in rows], list(range(127, 384, 64)))
+
+    def test_independence(self):
+        from unittest.mock import Mock
+        m = p.Pair(Mock(), Mock())
+        m.activity.predict.return_value = ["W"]
+        m.binary.predict.return_value = [1]
+        for i in range(128):
+            event = m.accept(device.Reading(i, (0, 0, 1)))
+        self.assertTrue(event["disagree"])
+        self.assertEqual(event["code"], "W")

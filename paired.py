@@ -49,3 +49,11 @@ def trained():
     x, labels, keys = motion.matrix(motion.dataset())
     model, _ = effort.fit(dynamic(x), proxy(labels), [k[0] for k in keys], [3])
     return Pair(motion.fit(train), model)
+
+
+def replay(trial):
+    model = trained()
+    for i, row in enumerate(trial.samples):
+        event = model.accept(device.Reading(i, tuple(row)))
+        if event:
+            yield event
