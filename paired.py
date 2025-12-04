@@ -21,3 +21,8 @@ def project(vectors, view):
     if view == "radius":
         return effort.radial(means)
     raise ValueError("unknown view")
+
+
+def dynamic(vectors):
+    radius = project(vectors, "radius")
+    return np.column_stack((radius, np.asarray(vectors, dtype=float)[:, [7, 20]]))
