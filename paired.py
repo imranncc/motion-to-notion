@@ -26,3 +26,26 @@ def project(vectors, view):
 def dynamic(vectors):
     radius = project(vectors, "radius")
     return np.column_stack((radius, np.asarray(vectors, dtype=float)[:, [7, 20]]))
+
+
+class Pair:
+    def __init__(self, activity, binary):
+        self.receiver = device.Receiver()
+        self.activity = activity
+        self.binary = binary
+
+    def accept(self, reading):
+        vector = self.receiver.accept(reading)
+        if vector is None:
+            return None
+        code = str(self.activity.predict(np.asarray([vector]))[0])
+        high = int(self.binary.predict(dynamic([vector]))[0])
+        return dict(end=reading.tick, code=code, higher=high,
+                    disagree=bool(proxy([code])[0] != high))
+
+
+def trained():
+    train, _ = motion.split(motion.dataset())
+    x, labels, keys = motion.matrix(motion.dataset())
+    model, _ = effort.fit(dynamic(x), proxy(labels), [k[0] for k in keys], [3])
+    return Pair(motion.fit(train), model)
